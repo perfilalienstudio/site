@@ -92,14 +92,15 @@
   .brand .name{font-weight:700;letter-spacing:-.02em;font-size:1.06rem;line-height:1}
 
   /* abertura */
-  .hero{padding:var(--space-8) 0 0}
-  @media(min-width:860px){.hero{padding:var(--space-12) 0 0}}
+  .hero{padding:var(--space-12) 0 0}
+  @media(min-width:860px){.hero{padding:var(--space-20) 0 0}}
   .hero-grid{display:block;max-width:760px}
   h1{
     margin:0;font-weight:600;letter-spacing:-.022em;
-    font-size:clamp(2.2rem,5.2vw,3.5rem);line-height:1.07;max-width:13em;
+    font-size:clamp(2.2rem,5.2vw,3.5rem);line-height:1.1;max-width:13em;
   }
-  .lede{margin:var(--space-4) 0 0;font-size:clamp(1.04rem,2.2vw,var(--text-lg));line-height:1.58;color:var(--muted);max-width:31em}
+  h1 .hero-accent{color:var(--lime)}
+  .lede{margin:var(--space-6) 0 0;font-size:clamp(1.04rem,2.2vw,var(--text-lg));line-height:1.68;color:var(--muted);max-width:30em}
   .lede b{color:var(--ink);font-weight:600}
   .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:var(--space-8)}
   .cta-row .btn{flex:1 1 100%}
@@ -128,8 +129,8 @@
   @media(min-width:860px){.sec-note{margin:0;text-align:right;max-width:22em}}
 
   /* servicos, carrossel de quadradinhos logo depois da abertura */
-  .services{padding-top:var(--space-6)}
-  @media(min-width:860px){.services{padding-top:var(--space-8)}}
+  .services{padding-top:var(--space-10)}
+  @media(min-width:860px){.services{padding-top:var(--space-12)}}
   .service-track{
     position:relative;display:flex;gap:var(--space-3);
     overflow-x:auto;overflow-y:hidden;
@@ -377,7 +378,7 @@
   <div class="hero" id="abertura">
     <div class="wrap hero-grid">
       <div>
-        <h1>Sua marca lembrada na hora do pedido.</h1>
+        <h1>Sua marca <span class="hero-accent">lembrada</span> na hora do pedido.</h1>
         <p class="lede">O <b>@perfilalienstudio</b> faz identidade visual, artes, cardápio, telão e muito mais para a sua marca vender. Veja os serviços abaixo.</p>
       </div>
     </div>

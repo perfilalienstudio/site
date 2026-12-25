@@ -137,18 +137,33 @@
   .sec-note{margin:10px 0 0;color:var(--muted);font-size:var(--text-base)}
   @media(min-width:860px){.sec-note{margin:0;text-align:right;max-width:22em}}
 
-  /* servicos, quadradinhos arredondados logo depois da abertura */
+  /* servicos, carrossel de quadradinhos logo depois da abertura */
   .services{padding-top:var(--gap-close)}
-  .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
-  @media(min-width:860px){.service-grid{grid-template-columns:repeat(4,1fr);gap:var(--space-4)}}
+  .service-track{
+    position:relative;display:flex;gap:var(--space-3);
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-padding-inline:22px;
+    margin-inline:-22px;padding:6px 22px 10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  .service-track::-webkit-scrollbar{display:none}
+  @media(min-width:860px){
+    .service-track{gap:var(--space-4);margin-inline:-44px;padding-inline:44px;scroll-padding-inline:44px;cursor:grab}
+    .service-track.dragging{cursor:grabbing;scroll-snap-type:none}
+    .service-track.dragging .service{pointer-events:none}
+  }
   .service{
     position:relative;display:flex;flex-direction:column;
-    min-height:150px;padding:18px 16px 16px;
+    flex:0 0 min(76%,300px);scroll-snap-align:start;
+    min-height:196px;padding:20px 18px 18px;
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-card);
     text-decoration:none;
-    transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
+    transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
-  @media(min-width:860px){.service{min-height:206px;padding:26px 24px 22px}}
+  @media(min-width:640px){.service{flex-basis:42%}}
+  @media(min-width:860px){.service{flex-basis:23.2%;min-height:222px;padding:26px 24px 22px}}
+  .services .cta-row{margin-top:var(--space-6)}
   .service h3{margin:0;font-size:1.08rem;font-weight:600;letter-spacing:-.015em;line-height:1.22}
   @media(min-width:860px){.service h3{font-size:1.28rem}}
   .service p{margin:10px 0 0;color:var(--muted);line-height:1.5;font-size:.95rem}
@@ -167,6 +182,22 @@
   .service>*{pointer-events:none}
   .service:active{transform:translateY(-2px) scale(.985);border-color:var(--lime);background:var(--panel-2);box-shadow:0 0 0 2px var(--lime)}
   .service:active .s-arr{opacity:1;transform:none}
+
+  /* ultimo card dos servicos, verde igual ao botao Pedir orcamento */
+  .service-ask{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+  .service-ask p{color:#2c3118}
+  .service-ask .s-arr{color:var(--lime-ink);opacity:1;transform:none}
+  @media(hover:hover){
+    .service-ask:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+    .service-ask:hover p{color:#3c3e38}
+    .service-ask:hover .s-arr{color:var(--bg)}
+  }
+  .service-ask:focus-visible{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .service-ask:focus-visible p{color:#3c3e38}
+  .service-ask:focus-visible .s-arr{color:var(--bg)}
+  .service-ask:active{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--ink)}
+  .service-ask:active p{color:#3c3e38}
+  .service-ask:active .s-arr{color:var(--bg)}
 
   /* trabalhos, carrossel horizontal de puxar, uma capa do lado da outra */
   .work-grid{
@@ -319,9 +350,9 @@
     <div class="wrap">
       <div class="sec-head">
         <h2 id="servicos-titulo">Serviços</h2>
-        <p class="sec-note">Escolha um serviço para chamar na DM do Instagram.</p>
+        <p class="sec-note">Arraste para o lado para ver todos os serviços. Toque em um para chamar na DM do Instagram.</p>
       </div>
-      <div class="service-grid">
+      <div class="service-track" id="serviceTrack" aria-label="Serviços, arraste para o lado">
         <a class="service" href="https://www.instagram.com/perfilalienstudio/" aria-label="Pedir orçamento de arte para telão na DM do Instagram">
           <h3>Arte para telão</h3>
           <p>Arte para a vitrine chamar quem passa na rua.</p>
@@ -342,6 +373,33 @@
           <p>Peça avulsa para divulgar um produto, oferta ou data.</p>
           <span class="s-arr" aria-hidden="true">↗</span>
         </a>
+        <a class="service" href="https://www.instagram.com/perfilalienstudio/" aria-label="Pedir orçamento de cardápio na DM do Instagram">
+          <h3>Cardápio</h3>
+          <p>Cardápio organizado para o cliente escolher e pedir sem dúvida.</p>
+          <span class="s-arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="service" href="https://www.instagram.com/perfilalienstudio/" aria-label="Pedir orçamento de cartão de visita na DM do Instagram">
+          <h3>Cartão de visita</h3>
+          <p>Cartão com a cara da sua marca para entregar e ser lembrado.</p>
+          <span class="s-arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="service" href="https://www.instagram.com/perfilalienstudio/" aria-label="Pedir orçamento de wind banner na DM do Instagram">
+          <h3>Wind banner</h3>
+          <p>Arte para a bandeira da calçada chamar quem passa na rua.</p>
+          <span class="s-arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="service service-ask" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio.%20Voc%C3%AA%20faz%20outro%20servi%C3%A7o%20al%C3%A9m%20dos%20que%20est%C3%A3o%20no%20site%3F%20Preciso%20de%3A%20" aria-label="Não encontrou o que procura? Perguntar no WhatsApp se o @perfilalienstudio faz outro serviço">
+          <h3>Não encontrou o que procura?</h3>
+          <p>Provavelmente eu faço também. Me conta o que você precisa e pergunte se consigo fazer.</p>
+          <span class="s-arr" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="work-controls">
+        <div class="work-dots" id="serviceDots" role="group" aria-label="Posição nos serviços"></div>
+        <div class="work-arrows">
+          <button type="button" class="work-arrow" id="servicePrev" aria-label="Serviço anterior">←</button>
+          <button type="button" class="work-arrow" id="serviceNext" aria-label="Próximo serviço">→</button>
+        </div>
       </div>
       <div class="cta-row" id="mainCta">
         <a class="btn btn-lime" href="https://www.instagram.com/perfilalienstudio/">Pedir orçamento</a>
@@ -480,14 +538,16 @@
       dock.classList.add("show");
     }
 
-    // Carrossel dos trabalhos: rolagem nativa com encaixe, pontinhos,
-    // setas no computador e arrastar com o mouse sem disparar o clique.
-    var track = document.getElementById("workTrack");
-    if(track){
-      var cards = Array.prototype.slice.call(track.querySelectorAll(".work"));
-      var dotsBox = document.getElementById("workDots");
-      var prevBtn = document.getElementById("workPrev");
-      var nextBtn = document.getElementById("workNext");
+    // Carrosseis de servicos e trabalhos: rolagem nativa com encaixe,
+    // pontinhos, setas no computador e arrastar com o mouse sem disparar
+    // o clique. Sem rolagem automatica.
+    function setupCarousel(trackId, cardClass, dotsId, prevId, nextId, itemLabel){
+      var track = document.getElementById(trackId);
+      if(!track){ return; }
+      var cards = Array.prototype.slice.call(track.querySelectorAll(cardClass));
+      var dotsBox = document.getElementById(dotsId);
+      var prevBtn = document.getElementById(prevId);
+      var nextBtn = document.getElementById(nextId);
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var current = 0;
       var dots = cards.map(function(card, i){
@@ -496,7 +556,7 @@
         var dot = document.createElement("button");
         dot.type = "button";
         dot.className = "work-dot";
-        dot.setAttribute("aria-label", "Ir para o trabalho " + (i + 1) + " de " + cards.length);
+        dot.setAttribute("aria-label", "Ir para o " + itemLabel + " " + (i + 1) + " de " + cards.length);
         dot.addEventListener("click", function(){ goTo(i); });
         dotsBox.appendChild(dot);
         return dot;
@@ -570,6 +630,8 @@
         if(suppressClick){ e.preventDefault(); e.stopPropagation(); }
       }, true);
     }
+    setupCarousel("serviceTrack", ".service", "serviceDots", "servicePrev", "serviceNext", "serviço");
+    setupCarousel("workTrack", ".work", "workDots", "workPrev", "workNext", "trabalho");
 
     // Mensagem pronta para colar na DM, com os dados que filtram quem e serio.
     var feedback = document.getElementById("copyFeedback");

@@ -188,10 +188,17 @@
   .service:active .s-arr{opacity:1;transform:none}
 
   /* ultimo card dos servicos, verde igual ao botao Pedir orcamento, sem imagem */
-  .service-ask{padding:20px 18px 18px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-  @media(min-width:860px){.service-ask{padding:26px 24px 22px}}
-  .service-ask p{margin-top:10px;color:#2c3118}
-  .service-ask .s-arr{margin-top:auto;padding-top:18px;align-self:flex-end;color:var(--lime-ink);opacity:1;transform:none}
+  .service-ask{
+    align-items:center;justify-content:center;text-align:center;
+    padding:32px 28px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);
+  }
+  @media(min-width:860px){.service-ask{padding:36px 30px}}
+  .service-ask h3{max-width:14em}
+  .service-ask p{margin-top:12px;max-width:24em;color:#2c3118}
+  .service-ask .s-arr{
+    position:absolute;right:20px;bottom:18px;
+    color:var(--lime-ink);opacity:1;transform:none;
+  }
   @media(hover:hover){
     .service-ask:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
     .service-ask:hover p{color:#3c3e38}

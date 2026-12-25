@@ -187,20 +187,20 @@
   .service:active .s-arr{opacity:1;transform:none}
 
   /* ultimo card dos servicos, verde igual ao botao Pedir orcamento, sem imagem,
-     texto retinho alinhado a esquerda, titulo em cima e descricao abaixo */
+     bloco de texto centralizado no card, texto retinho alinhado a esquerda dentro dele */
   .service-ask{
-    align-items:flex-start;justify-content:center;text-align:left;
-    padding:32px 18px 52px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);
+    align-items:center;justify-content:center;text-align:left;
+    padding:32px 24px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);
   }
-  @media(min-width:860px){.service-ask{padding:36px 20px 52px}}
+  .service-ask-text{width:min(100%,14rem);text-align:left}
   .service-ask h3{
-    font-size:1.35rem;font-weight:700;line-height:1.2;letter-spacing:-.015em;
+    font-size:1.08rem;font-weight:700;line-height:1.22;letter-spacing:-.015em;
     text-wrap:pretty;
   }
-  @media(min-width:860px){.service-ask h3{font-size:1.45rem}}
+  @media(min-width:860px){.service-ask h3{font-size:1.28rem}}
   .service-ask p{
-    margin-top:16px;color:#2c3118;
-    font-size:1rem;line-height:1.6;text-wrap:pretty;
+    margin-top:8px;color:#2c3118;
+    font-size:.94rem;line-height:1.45;text-wrap:pretty;
   }
   .service-ask .s-arr{
     position:absolute;right:20px;bottom:18px;
@@ -481,8 +481,10 @@
           </div>
         </a>
         <a class="service service-ask" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio.%20Voc%C3%AA%20faz%20outro%20servi%C3%A7o%20al%C3%A9m%20dos%20que%20est%C3%A3o%20no%20site%3F%20Preciso%20de%3A%20" aria-label="Não encontrou o que procura? Perguntar no WhatsApp se o @perfilalienstudio faz outro serviço">
-          <h3>Não encontrou o que procura?</h3>
-          <p>Provavelmente eu faço também. Me conta o que você precisa e pergunte se consigo fazer.</p>
+          <div class="service-ask-text">
+            <h3>Não encontrou o que procura?</h3>
+            <p>Provavelmente eu faço também. Me conta o que você precisa e pergunte se consigo fazer.</p>
+          </div>
           <span class="s-arr" aria-hidden="true">↗</span>
         </a>
       </div>

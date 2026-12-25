@@ -92,14 +92,14 @@
   .brand .name{font-weight:700;letter-spacing:-.02em;font-size:1.06rem;line-height:1}
 
   /* abertura */
-  .hero{padding:var(--space-10) 0 0}
-  @media(min-width:860px){.hero{padding:var(--space-20) 0 0}}
+  .hero{padding:var(--space-8) 0 0}
+  @media(min-width:860px){.hero{padding:var(--space-12) 0 0}}
   .hero-grid{display:block;max-width:760px}
   h1{
     margin:0;font-weight:600;letter-spacing:-.022em;
     font-size:clamp(2.2rem,5.2vw,3.5rem);line-height:1.07;max-width:13em;
   }
-  .lede{margin:var(--space-5) 0 0;font-size:clamp(1.04rem,2.2vw,var(--text-lg));line-height:1.58;color:var(--muted);max-width:31em}
+  .lede{margin:var(--space-4) 0 0;font-size:clamp(1.04rem,2.2vw,var(--text-lg));line-height:1.58;color:var(--muted);max-width:31em}
   .lede b{color:var(--ink);font-weight:600}
   .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:var(--space-8)}
   .cta-row .btn{flex:1 1 100%}
@@ -116,7 +116,7 @@
 
   /* secoes, mesmo respiro em toda a pagina */
   section{padding:var(--gap-section) 0 0;scroll-margin-top:var(--space-6)}
-  .sec-head{margin-bottom:var(--space-8)}
+  .sec-head{margin-bottom:var(--space-5)}
   @media(min-width:860px){
     .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:40px}
   }
@@ -128,7 +128,8 @@
   @media(min-width:860px){.sec-note{margin:0;text-align:right;max-width:22em}}
 
   /* servicos, carrossel de quadradinhos logo depois da abertura */
-  .services{padding-top:var(--gap-close)}
+  .services{padding-top:var(--space-6)}
+  @media(min-width:860px){.services{padding-top:var(--space-8)}}
   .service-track{
     position:relative;display:flex;gap:var(--space-3);
     overflow-x:auto;overflow-y:hidden;
@@ -349,7 +350,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1>Sua marca lembrada na hora do pedido.</h1>
-        <p class="lede">O <b>@perfilalienstudio</b> cria identidade visual, Social Media e artes para pizzarias, hamburguerias, docerias e restaurantes que querem vender mais.</p>
+        <p class="lede">O <b>@perfilalienstudio</b> faz identidade visual, artes, cardápio, telão e muito mais para a sua marca vender. Veja os serviços abaixo.</p>
       </div>
     </div>
   </div>
@@ -358,7 +359,7 @@
     <div class="wrap">
       <div class="sec-head">
         <h2 id="servicos-titulo">Serviços</h2>
-        <p class="sec-note">Arraste para o lado para ver todos os serviços. Toque em um para pedir orçamento no WhatsApp.</p>
+        <p class="sec-note">Toque em um serviço para chamar no WhatsApp.</p>
       </div>
       <div class="service-track" id="serviceTrack" aria-label="Serviços, arraste para o lado">
         <a class="service" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20um%20or%C3%A7amento%20de%20arte%20para%20tel%C3%A3o" aria-label="Pedir orçamento de arte para telão no WhatsApp">
@@ -419,7 +420,7 @@
     <div class="wrap">
       <div class="sec-head">
         <h2 id="trabalhos-titulo">Trabalhos recentes</h2>
-        <p class="sec-note">Arraste para o lado para ver os trabalhos. Toque em uma capa para ver no Behance.</p>
+        <p class="sec-note">Toque em uma capa para ver no Behance.</p>
       </div>
       <div class="work-grid" id="workTrack" aria-label="Trabalhos recentes, arraste para o lado">
         <a class="work" href="https://www.behance.net/perfilalienstudio" aria-label="Identidade Visual, Lara's Pizzaria, ver no Behance">

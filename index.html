@@ -108,9 +108,17 @@
   .hero{padding:var(--space-10) 0 20px;text-align:center}
   @media(min-width:860px){.hero{padding:112px 0 24px}}
   .hero-inner{max-width:860px;margin:0 auto}
+  /* frase da abertura com as linhas retinhas uma embaixo da outra,
+     todas comecando na mesma linhagem, e o bloco centralizado na pagina */
   h1{
     margin:0 auto;font-weight:700;letter-spacing:-.03em;
-    font-size:clamp(2.75rem,10.5vw,5.25rem);line-height:1.04;max-width:11em;
+    font-size:clamp(2.15rem,11vw,5.25rem);line-height:1.04;
+    width:fit-content;max-width:100%;text-align:left;text-wrap:pretty;
+  }
+  .br-desktop{display:none}
+  @media(min-width:960px){
+    .br-mobile{display:none}
+    .br-desktop{display:inline}
   }
   h1 .hero-accent{
     color:var(--lime);
@@ -502,7 +510,7 @@
   <div class="hero" id="abertura">
     <div class="wrap">
       <div class="hero-inner">
-        <h1>Clique no serviço e peça seu <span class="hero-accent">orçamento</span>.</h1>
+        <h1>Clique no <br class="br-mobile">serviço e <br class="br-desktop">peça <br class="br-mobile">seu <span class="hero-accent">orçamento</span>.</h1>
         <div class="hero-rule" aria-hidden="true"></div>
       </div>
     </div>

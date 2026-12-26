@@ -8,7 +8,7 @@
 <meta name="description" content="Design e branding para marcas que querem vender mais.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="@perfilalienstudio">
-<meta property="og:title" content="Sua marca lembrada na hora do pedido, @perfilalienstudio">
+<meta property="og:title" content="Clique no serviço e peça seu orçamento, @perfilalienstudio">
 <meta property="og:description" content="Design e branding para marcas que querem vender mais.">
 <meta property="og:url" content="https://perfilalienstudio.github.io/site/">
 <meta property="og:image" content="https://perfilalienstudio.github.io/site/og.jpg">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sua marca lembrada na hora do pedido, @perfilalienstudio">
+<meta name="twitter:title" content="Clique no serviço e peça seu orçamento, @perfilalienstudio">
 <meta name="twitter:description" content="Design e branding para marcas que querem vender mais.">
 <meta name="twitter:image" content="https://perfilalienstudio.github.io/site/og.jpg">
 <link rel="icon" type="image/png" href="https://perfilalienstudio.github.io/site/favicon.png">
@@ -119,11 +119,6 @@
     text-decoration-thickness:.06em;text-underline-offset:.14em;
     text-decoration-skip-ink:none;
   }
-  .lede{
-    margin:var(--space-8) auto 0;max-width:32em;
-    font-size:clamp(1.06rem,2.4vw,1.25rem);line-height:1.65;color:var(--muted);
-  }
-  .lede b{color:var(--ink);font-weight:600}
   .hero-rule{
     width:52px;height:4px;margin:var(--space-10) auto 0;
     border-radius:var(--radius-pill);background:var(--lime);
@@ -363,6 +358,11 @@
   .follow-end:focus-visible .follow-end-text span{color:#2c3118}
   .follow-end:active{transform:translateY(-2px) scale(.985);background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 2px var(--lime)}
   .follow-end:active .follow-end-text span{color:#2c3118}
+  .closing-about{
+    margin:var(--space-10) auto 0;max-width:32em;text-align:center;
+    font-size:clamp(1.06rem,2.4vw,1.25rem);line-height:1.65;color:var(--muted);
+  }
+  .closing-about b{color:var(--ink);font-weight:600}
 
   footer{border-top:1px solid var(--line);padding:var(--space-12) 0 var(--space-12);color:var(--muted);font-size:.95rem}
   .foot{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}
@@ -414,8 +414,7 @@
   <div class="hero" id="abertura">
     <div class="wrap">
       <div class="hero-inner">
-        <h1>Sua marca <span class="hero-accent">lembrada</span> na hora do pedido.</h1>
-        <p class="lede">O <b>@perfilalienstudio</b> faz design e branding para marcas que querem vender mais.</p>
+        <h1>Clique no serviço e peça seu <span class="hero-accent">orçamento</span>.</h1>
         <div class="hero-rule" aria-hidden="true"></div>
         <p class="hero-offer">
           <span>Identidade visual</span><span class="dot" aria-hidden="true">•</span>
@@ -612,6 +611,7 @@
           <span>@perfilalienstudio</span>
         </span>
       </a>
+      <p class="closing-about">O <b>@perfilalienstudio</b> faz design e branding para marcas que querem vender mais.</p>
     </div>
   </section>
 </main>

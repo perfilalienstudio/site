@@ -391,8 +391,19 @@
     transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);
   }
   .f-mail:hover,.f-mail:active,.f-mail:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+  /* celular: seis links em tres colunas e duas linhas, alinhados em pares,
+     Servicos sobre Trabalhos, Portfolio sobre WhatsApp, Instagram sobre Behance */
   @media(max-width:859px){
-    .f-links{gap:0 20px}
+    .f-links{
+      display:grid;grid-template-columns:repeat(3,1fr);
+      gap:0 8px;width:min(100%,420px);max-width:none;
+    }
+    .f-links a:nth-child(1){grid-column:1;grid-row:1}
+    .f-links a:nth-child(2){grid-column:1;grid-row:2}
+    .f-links a:nth-child(3){grid-column:2;grid-row:1}
+    .f-links a:nth-child(4){grid-column:2;grid-row:2}
+    .f-links a:nth-child(5){grid-column:3;grid-row:1}
+    .f-links a:nth-child(6){grid-column:3;grid-row:2}
   }
   .f-legal{
     display:flex;flex-wrap:wrap;align-items:center;justify-content:center;

@@ -364,18 +364,24 @@
   }
   .closing-about b{color:var(--ink);font-weight:600}
 
+  /* rodape centralizado, marca no mesmo tamanho da do topo */
   footer{border-top:1px solid var(--line);padding:var(--space-12) 0 var(--space-12);color:var(--muted);font-size:.95rem}
-  .foot{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}
-  .f-brand{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--ink);letter-spacing:-.02em;font-size:1.02rem}
-  .f-brand img{width:34px;height:auto;display:block}
-  .f-links{display:flex;flex-wrap:wrap;gap:0 26px;justify-content:flex-end;max-width:660px}
-  footer a{color:var(--ink);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:color var(--dur-fast) var(--ease)}
-  @media(max-width:859px){
-    .foot{flex-direction:column;align-items:flex-start;gap:8px}
-    .f-links{justify-content:flex-start;max-width:none}
-  }
+  .foot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-4)}
+  .f-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--ink);letter-spacing:-.02em;font-size:1.06rem;line-height:1}
+  .f-brand img{width:20px;height:auto;display:block}
+  .f-links{display:flex;flex-wrap:wrap;gap:0 26px;justify-content:center;max-width:660px}
+  footer a{color:var(--ink);font-weight:400;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;transition:color var(--dur-fast) var(--ease)}
   footer a:hover{color:var(--lime)}
   footer a:active{color:var(--lime)}
+  .f-mail{
+    min-height:48px;padding:11px 24px;margin-top:var(--space-2);
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-pill);
+    transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);
+  }
+  .f-mail:hover,.f-mail:active,.f-mail:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+  @media(max-width:859px){
+    .f-links{gap:0 20px}
+  }
 
   /* barra fixa no celular, aparece so depois de rolar a abertura */
   .dock{
@@ -393,7 +399,7 @@
 
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.follow-end,.follow-end-text span,footer a,.work-dot::before,.work-arrow{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.follow-end,.follow-end-text span,footer a,.f-mail,.work-dot::before,.work-arrow{transition:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.follow-end:hover,.follow-end:active{transform:none}
   }
 </style>
@@ -629,8 +635,8 @@
       <a href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">WhatsApp</a>
       <a href="https://www.instagram.com/perfilalienstudio/">Instagram</a>
       <a href="https://www.behance.net/perfilalienstudio">Behance</a>
-      <a href="mailto:perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a>
     </nav>
+    <a class="f-mail" href="mailto:perfilaliencontato@gmail.com" aria-label="Enviar e-mail para perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a>
   </div>
 </footer>
 

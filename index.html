@@ -105,17 +105,35 @@
   .brand img{width:20px;height:auto;display:block}
   .brand .name{font-weight:700;letter-spacing:-.02em;font-size:1.06rem;line-height:1}
 
-  /* abertura */
-  .hero{padding:var(--space-12) 0 0}
-  @media(min-width:860px){.hero{padding:var(--space-20) 0 0}}
-  .hero-grid{display:block;max-width:760px}
+  /* abertura, so texto centralizado e com respiro, sem imagem e sem botao */
+  .hero{padding:72px 0 20px;text-align:center}
+  @media(min-width:860px){.hero{padding:112px 0 24px}}
+  .hero-inner{max-width:860px;margin:0 auto}
   h1{
-    margin:0;font-weight:600;letter-spacing:-.022em;
-    font-size:clamp(2.2rem,5.2vw,3.5rem);line-height:1.1;max-width:13em;
+    margin:0 auto;font-weight:700;letter-spacing:-.03em;
+    font-size:clamp(2.75rem,10.5vw,5.25rem);line-height:1.04;max-width:11em;
   }
-  h1 .hero-accent{color:var(--lime)}
-  .lede{margin:var(--space-6) 0 0;font-size:clamp(1.04rem,2.2vw,var(--text-lg));line-height:1.68;color:var(--muted);max-width:30em}
+  h1 .hero-accent{
+    color:var(--lime);
+    text-decoration:underline;text-decoration-color:var(--lime);
+    text-decoration-thickness:.06em;text-underline-offset:.14em;
+    text-decoration-skip-ink:none;
+  }
+  .lede{
+    margin:var(--space-8) auto 0;max-width:32em;
+    font-size:clamp(1.06rem,2.4vw,1.25rem);line-height:1.65;color:var(--muted);
+  }
   .lede b{color:var(--ink);font-weight:600}
+  .hero-rule{
+    width:52px;height:4px;margin:var(--space-10) auto 0;
+    border-radius:var(--radius-pill);background:var(--lime);
+  }
+  .hero-offer{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:6px 12px;margin:var(--space-6) auto 0;max-width:38em;
+    color:var(--muted);font-size:.98rem;line-height:1.55;
+  }
+  .hero-offer .dot{color:var(--lime);font-weight:700}
   .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:var(--space-8)}
   .cta-row .btn{flex:1 1 100%}
   @media(min-width:560px){.cta-row .btn{flex:0 1 auto;min-width:218px;padding-left:24px;padding-right:24px}}
@@ -394,10 +412,17 @@
 <main id="topo">
 
   <div class="hero" id="abertura">
-    <div class="wrap hero-grid">
-      <div>
+    <div class="wrap">
+      <div class="hero-inner">
         <h1>Sua marca <span class="hero-accent">lembrada</span> na hora do pedido.</h1>
         <p class="lede">O <b>@perfilalienstudio</b> faz design e branding para marcas que querem vender mais.</p>
+        <div class="hero-rule" aria-hidden="true"></div>
+        <p class="hero-offer">
+          <span>Identidade visual</span><span class="dot" aria-hidden="true">•</span>
+          <span>Social Media</span><span class="dot" aria-hidden="true">•</span>
+          <span>Artes para redes sociais</span><span class="dot" aria-hidden="true">•</span>
+          <span>Cardápio</span>
+        </p>
       </div>
     </div>
   </div>

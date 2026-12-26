@@ -356,26 +356,32 @@
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
   }
   .copied{margin:var(--space-5) 0 0;font-weight:600;color:var(--ink);min-height:1.4em}
-  .follow-end{
-    display:flex;align-items:center;justify-content:center;gap:16px;
-    width:min(calc(100% - 24px),440px);min-height:90px;
-    margin:var(--space-12) auto 0;padding:24px 28px;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-card);
-    color:var(--ink);text-decoration:none;text-align:left;
+  /* redes sociais, um espacozinho depois da caixa da primeira ideia,
+     rotulo centralizado e os simbolozinhos do Instagram e do Facebook */
+  .social-end{
+    margin:calc(var(--space-12) + var(--space-4)) auto 0;
+    text-align:center;
+  }
+  .social-end h3{
+    margin:0;font-size:1.05rem;font-weight:600;letter-spacing:-.015em;line-height:1.35;
+  }
+  .social-icons{
+    display:flex;align-items:center;justify-content:center;gap:var(--space-3);
+    margin-top:var(--space-4);
+  }
+  .social-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:56px;height:56px;border-radius:var(--radius-pill);
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    text-decoration:none;
     transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
-  .follow-end svg{flex:0 0 auto}
-  .follow-end-text{display:flex;flex-direction:column;gap:4px;line-height:1.35}
-  .follow-end-text strong{font-size:1.05rem;font-weight:600;letter-spacing:-.015em}
-  .follow-end-text span{color:var(--muted);font-size:.95rem;transition:color var(--dur-fast) var(--ease)}
+  .social-icon svg{flex:0 0 auto;display:block}
   @media(hover:hover){
-    .follow-end:hover{transform:translateY(-2px);background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-    .follow-end:hover .follow-end-text span{color:#2c3118}
+    .social-icon:hover{transform:translateY(-2px);background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
   }
-  .follow-end:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-  .follow-end:focus-visible .follow-end-text span{color:#2c3118}
-  .follow-end:active{transform:translateY(-2px) scale(.985);background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 2px var(--lime)}
-  .follow-end:active .follow-end-text span{color:#2c3118}
+  .social-icon:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+  .social-icon:active{transform:translateY(-2px) scale(.985);background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 2px var(--lime)}
   /* rodape centralizado, logo com arroba */
   footer{border-top:1px solid var(--line);padding:var(--space-12) 0 var(--space-12);color:var(--muted);font-size:.95rem}
   .foot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-4)}
@@ -482,8 +488,8 @@
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.follow-end,.follow-end-text span,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow{transition:none}
-    .service:hover,.service:active,.work:hover,.work:active,.btn:active,.follow-end:hover,.follow-end:active{transform:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow{transition:none}
+    .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
   }
 </style>
 </head>
@@ -733,13 +739,17 @@
         </div>
         <p class="copied" id="copyFeedback" role="status"></p>
       </div>
-      <a class="follow-end" href="https://www.instagram.com/perfilalienstudio/" aria-label="Seguir o @perfilalienstudio no Instagram">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.5" fill="currentColor"/></svg>
-        <span class="follow-end-text">
-          <strong>Seguir no Instagram</strong>
-          <span>@perfilalienstudio</span>
-        </span>
-      </a>
+      <div class="social-end">
+        <h3>Redes sociais</h3>
+        <div class="social-icons">
+          <a class="social-icon" href="https://www.instagram.com/perfilalienstudio/" aria-label="Instagram do @perfilalienstudio">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.4" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="6.6" r="1.5" fill="currentColor"/></svg>
+          </a>
+          <a class="social-icon" href="https://www.facebook.com/perfilalienbrasil" aria-label="Facebook do @perfilalienstudio">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.2 8.2h2.3V4.6h-2.3a4.4 4.4 0 0 0-4.4 4.4v2.4H7.4v3.4h2.4v6.6h3.5v-6.6h2.5l.4-3.4h-2.9V9.2c0-.6.4-1 .9-1Z" fill="currentColor"/></svg>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 </main>

@@ -394,6 +394,62 @@
   @media(max-width:859px){
     .f-links{gap:0 20px}
   }
+  .f-legal{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:0 10px;margin-top:var(--space-2);
+  }
+  .f-legal button{
+    min-height:44px;padding:10px 6px;background:none;border:none;cursor:pointer;
+    font:inherit;font-size:.92rem;color:var(--muted);
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);
+    transition:color var(--dur-fast) var(--ease),text-decoration-color var(--dur-fast) var(--ease);
+  }
+  .f-legal button:hover,.f-legal button:active,.f-legal button:focus-visible{
+    color:var(--lime);text-decoration-color:var(--lime);
+  }
+  .f-legal .f-sep{color:var(--line);font-size:.92rem}
+  .f-copy{margin:0;font-size:.88rem;color:var(--muted)}
+
+  /* termos e privacidade, janela por cima da pagina */
+  .legal-dialog{
+    width:min(calc(100% - 32px),680px);max-height:min(86dvh,760px);
+    margin:auto;padding:0;overflow:hidden;
+    background:var(--panel);color:var(--ink);
+    border:1px solid var(--line);border-radius:var(--radius-box);
+  }
+  .legal-dialog::backdrop{background:rgba(8,9,8,.78)}
+  .legal-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+    padding:28px 28px 0;
+  }
+  .legal-head h2{font-size:1.55rem}
+  .legal-close{
+    flex:0 0 auto;width:44px;height:44px;border-radius:var(--radius-pill);cursor:pointer;
+    background:transparent;border:1px solid var(--line);color:var(--ink);
+    font:inherit;font-size:1.15rem;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease);
+  }
+  .legal-close:hover,.legal-close:active,.legal-close:focus-visible{
+    border-color:var(--lime);color:var(--lime-ink);background:var(--lime);
+  }
+  .legal-body{
+    overflow-y:auto;max-height:calc(min(86dvh,760px) - 92px);
+    padding:6px 28px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    color:var(--muted);font-size:.98rem;line-height:1.65;text-align:left;
+  }
+  .legal-body .legal-date{margin:8px 0 0;font-size:.9rem}
+  .legal-body h3{
+    margin:26px 0 6px;color:var(--ink);
+    font-size:1.05rem;font-weight:600;letter-spacing:-.01em;line-height:1.3;
+  }
+  .legal-body p{margin:0 0 10px}
+  .legal-body a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .legal-body a:hover,.legal-body a:active{color:var(--lime)}
+  @media(max-width:859px){
+    .legal-head{padding:24px 22px 0}
+    .legal-body{padding-left:22px;padding-right:22px}
+  }
 
   /* barra fixa no celular, aparece so depois de rolar a abertura */
   .dock{
@@ -415,7 +471,7 @@
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.follow-end,.follow-end-text span,footer a,.f-mail,.work-dot::before,.work-arrow{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.follow-end,.follow-end-text span,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow{transition:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.follow-end:hover,.follow-end:active{transform:none}
   }
 </style>
@@ -693,8 +749,83 @@
       <a href="https://www.behance.net/perfilalienstudio">Behance</a>
     </nav>
     <a class="f-mail" href="mailto:perfilaliencontato@gmail.com" aria-label="Enviar e-mail para perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a>
+    <nav class="f-legal" aria-label="Termos e privacidade">
+      <button type="button" data-open-dialog="termosDialog">Termos de Uso</button>
+      <span class="f-sep" aria-hidden="true">•</span>
+      <button type="button" data-open-dialog="privacidadeDialog">Política de Privacidade</button>
+    </nav>
+    <p class="f-copy">© 2026 @perfilalienstudio. Todos os direitos reservados.</p>
   </div>
 </footer>
+
+<dialog class="legal-dialog" id="termosDialog" aria-labelledby="termosTitulo">
+  <div class="legal-head">
+    <h2 id="termosTitulo">Termos de Uso</h2>
+    <button type="button" class="legal-close" data-close-dialog aria-label="Fechar Termos de Uso">✕</button>
+  </div>
+  <div class="legal-body">
+    <p class="legal-date">Atualizado em 26 de dezembro de 2026.</p>
+
+    <h3>1. Sobre o @perfilalienstudio</h3>
+    <p>O @perfilalienstudio cria design e branding para marcas que querem vender mais. O atendimento é online, pelo WhatsApp, pela DM do Instagram e pelo e-mail <a href="mailto:perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a>.</p>
+
+    <h3>2. O que é entregue</h3>
+    <p>Os serviços incluem identidade visual, Social Media, artes para redes sociais, cardápio, arte para telão, cartão de visita, wind banner, arte para outdoor e crachá.</p>
+    <p>O trabalho é só a criação da arte e a entrega do arquivo digital, pronto para enviar ou imprimir. O @perfilalienstudio não trabalha com impressão, não entrega material físico e não faz instalação. Se a arte for para imprimir, a impressão fica por conta do cliente, na gráfica que ele escolher.</p>
+
+    <h3>3. Orçamento e contratação</h3>
+    <p>O orçamento é pedido pelo WhatsApp, pela DM ou por e-mail. Valor, prazo e o que está incluído são combinados antes do início do trabalho. O serviço começa depois da confirmação do cliente e do pagamento combinado.</p>
+
+    <h3>4. Prazos e alterações</h3>
+    <p>O prazo conta a partir do envio das informações completas, como textos, logo, fotos, produtos e preços. Alterações dentro do que foi combinado fazem parte do trabalho. Mudança de ideia que altere o escopo, como trocar o serviço ou refazer a arte do zero, pode gerar novo orçamento e novo prazo.</p>
+
+    <h3>5. Conferência do cliente</h3>
+    <p>Antes da aprovação final, o cliente confere textos, preços, telefones, endereços e datas da arte. Depois da aprovação e da entrega do arquivo final, correções podem ser cobradas à parte.</p>
+
+    <h3>6. Uso das artes</h3>
+    <p>Com o pagamento concluído, o cliente pode usar a arte final na divulgação do próprio negócio. Arquivos editáveis só são entregues quando isso for combinado no orçamento. As artes não podem ser revendidas nem redistribuídas como modelo para terceiros.</p>
+
+    <h3>7. Portfólio</h3>
+    <p>Os trabalhos entregues podem aparecer no portfólio e nas redes do @perfilalienstudio. Se o cliente não quiser a divulgação do seu trabalho, basta avisar antes da entrega.</p>
+
+    <h3>8. Material enviado pelo cliente</h3>
+    <p>Ao enviar logo, fotos, textos ou outros arquivos, o cliente confirma que tem direito de usar esse material na arte pedida.</p>
+
+    <h3>9. Contato</h3>
+    <p>Dúvidas sobre estes termos podem ser enviadas para <a href="mailto:perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a> ou pelo WhatsApp e pela DM do Instagram do @perfilalienstudio.</p>
+  </div>
+</dialog>
+
+<dialog class="legal-dialog" id="privacidadeDialog" aria-labelledby="privacidadeTitulo">
+  <div class="legal-head">
+    <h2 id="privacidadeTitulo">Política de Privacidade</h2>
+    <button type="button" class="legal-close" data-close-dialog aria-label="Fechar Política de Privacidade">✕</button>
+  </div>
+  <div class="legal-body">
+    <p class="legal-date">Atualizado em 26 de dezembro de 2026.</p>
+
+    <h3>1. Quais dados são coletados</h3>
+    <p>Este site não tem cadastro, login nem formulário, e não pede dados pessoais para navegar. Os dados só chegam quando você chama o @perfilalienstudio pelo WhatsApp, pela DM do Instagram ou por e-mail. Nesse contato, podem ser compartilhados nome, telefone, e-mail, informações do seu negócio e arquivos enviados para a criação da arte.</p>
+
+    <h3>2. Para que os dados são usados</h3>
+    <p>As informações são usadas para responder ao contato, montar o orçamento, executar o serviço contratado e entregar o arquivo digital final.</p>
+
+    <h3>3. Compartilhamento</h3>
+    <p>O @perfilalienstudio não vende dados pessoais e não compartilha suas informações para propaganda de terceiros. A conversa acontece nas ferramentas que você escolhe usar, como WhatsApp, Instagram e e-mail, que seguem as políticas de privacidade delas.</p>
+
+    <h3>4. Cookies</h3>
+    <p>Este site não usa cookies próprios para identificar quem visita. Serviços externos carregados na página, como as fontes do Google, podem registrar dados técnicos de acesso conforme as políticas deles.</p>
+
+    <h3>5. Por quanto tempo os dados ficam guardados</h3>
+    <p>Conversas e arquivos ficam guardados pelo tempo necessário para o atendimento e para o histórico do trabalho realizado. Você pode pedir a exclusão das suas informações a qualquer momento.</p>
+
+    <h3>6. Seus direitos</h3>
+    <p>Você pode pedir acesso, correção ou exclusão dos dados que compartilhou com o @perfilalienstudio.</p>
+
+    <h3>7. Contato</h3>
+    <p>Para qualquer pedido sobre privacidade, escreva para <a href="mailto:perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a> ou chame pelo WhatsApp e pela DM do Instagram do @perfilalienstudio.</p>
+  </div>
+</dialog>
 
 <nav class="dock" id="dock" aria-label="Ações rápidas">
   <a class="btn btn-lime" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Pedir orçamento no WhatsApp</a>
@@ -814,6 +945,23 @@
     }
     setupCarousel("serviceTrack", ".service", "serviceDots", "servicePrev", "serviceNext", "serviço");
     setupCarousel("workTrack", ".work", "workDots", "workPrev", "workNext", "trabalho");
+
+    // Termos de Uso e Politica de Privacidade no rodape.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-open-dialog]"), function(btn){
+      btn.addEventListener("click", function(){
+        var dialog = document.getElementById(btn.getAttribute("data-open-dialog"));
+        if(dialog && typeof dialog.showModal === "function"){ dialog.showModal(); }
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".legal-dialog"), function(dialog){
+      var closeBtn = dialog.querySelector("[data-close-dialog]");
+      if(closeBtn){ closeBtn.addEventListener("click", function(){ dialog.close(); }); }
+      dialog.addEventListener("click", function(e){
+        var r = dialog.getBoundingClientRect();
+        var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if(!inside){ dialog.close(); }
+      });
+    });
 
     // Mensagem pronta para colar na DM, com os dados que filtram quem e serio.
     var feedback = document.getElementById("copyFeedback");

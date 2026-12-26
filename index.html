@@ -98,8 +98,7 @@
   .btn-line:hover{border-color:var(--ink)}
   .btn-line:active{border-color:var(--lime);color:var(--lime)}
 
-  /* cabecalho, so a logo centralizada, sem menu e sem arroba */
-  header{border-bottom:1px solid var(--line)}
+  /* cabecalho, so a logo centralizada, sem menu, sem arroba e sem linha divisoria */
   .topbar{display:flex;align-items:center;justify-content:center;min-height:68px}
   .brand{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;padding:8px 12px}
   .brand img{width:20px;height:auto;display:block}
@@ -120,20 +119,13 @@
     .br-mobile{display:none}
     .br-desktop{display:inline}
   }
-  h1 .hero-accent{
-    color:var(--lime);
-    text-decoration:underline;text-decoration-color:var(--lime);
-    text-decoration-thickness:.06em;text-underline-offset:.14em;
-    text-decoration-skip-ink:none;
-  }
-  .hero-rule{
-    width:52px;height:4px;margin:var(--space-10) auto 0;
-    border-radius:var(--radius-pill);background:var(--lime);
-  }
+  /* orcamento so em verde, sem linhazinha embaixo */
+  h1 .hero-accent{color:var(--lime)}
   /* faixa de servicos em loop, mesmo texto e bolinha verde da abertura,
-     passando de um lado ao outro da tela e voltando pelo outro canto */
+     passando de um lado ao outro da tela e voltando pelo outro canto.
+     Margem maior para manter o mesmo espacamento de antes, sem a linhazinha */
   .hero-marquee{
-    margin:var(--space-6) auto 0;overflow:hidden;
+    margin:calc(var(--space-10) + 4px + var(--space-6)) auto 0;overflow:hidden;
     -webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
   }
@@ -511,7 +503,6 @@
     <div class="wrap">
       <div class="hero-inner">
         <h1>Clique no <br class="br-mobile">serviço e <br class="br-desktop">peça <br class="br-mobile">seu <span class="hero-accent">orçamento</span>.</h1>
-        <div class="hero-rule" aria-hidden="true"></div>
       </div>
     </div>
     <div class="hero-marquee" role="img" aria-label="Serviços: Identidade visual, Social Media, Artes para redes sociais, Cardápio, Arte para telão, Cartão de visita, Wind banner, Arte para outdoor e Crachá">

@@ -382,8 +382,8 @@
   }
   .social-icon:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
   .social-icon:active{transform:translateY(-2px) scale(.985);background:var(--lime);border-color:var(--lime);color:var(--lime-ink);box-shadow:0 0 0 2px var(--lime)}
-  /* rodape centralizado, logo com arroba */
-  footer{border-top:1px solid var(--line);padding:var(--space-12) 0 var(--space-12);color:var(--muted);font-size:.95rem}
+  /* rodape centralizado, logo com arroba, links e e-mail */
+  footer{border-top:1px solid var(--line);padding:var(--space-12) 0 var(--space-10);color:var(--muted);font-size:.95rem}
   .foot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-4)}
   .f-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--ink);letter-spacing:-.02em;font-size:1.06rem;line-height:1}
   .f-brand img{width:20px;height:auto;display:block}
@@ -411,9 +411,25 @@
     .f-links a:nth-child(5){grid-column:3;grid-row:1}
     .f-links a:nth-child(6){grid-column:3;grid-row:2}
   }
+  /* faixa legal propria no finalzinho, fora da caixa do rodape:
+     fundo um tom mais escuro, separada por linha, termos e direitos reservados */
+  .legal-bar{
+    border-top:1px solid var(--line);background:#0c0d0c;
+    padding:var(--space-4) 0 var(--space-6);color:var(--muted);
+  }
+  .legal-bar-inner{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    gap:var(--space-2);
+  }
+  @media(min-width:860px){
+    .legal-bar{padding:var(--space-3) 0}
+    .legal-bar-inner{flex-direction:row;justify-content:space-between;text-align:left;gap:var(--space-6)}
+    .legal-bar .f-copy{order:1}
+    .legal-bar .f-legal{order:2}
+  }
   .f-legal{
     display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
-    gap:0 10px;margin-top:var(--space-2);
+    gap:0 10px;
   }
   .f-legal button{
     min-height:44px;padding:10px 6px;background:none;border:none;cursor:pointer;
@@ -769,6 +785,11 @@
       <a href="https://www.behance.net/perfilalienstudio">Behance</a>
     </nav>
     <a class="f-mail" href="mailto:perfilaliencontato@gmail.com" aria-label="Enviar e-mail para perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a>
+  </div>
+</footer>
+
+<div class="legal-bar">
+  <div class="wrap legal-bar-inner">
     <nav class="f-legal" aria-label="Termos e privacidade">
       <button type="button" data-open-dialog="termosDialog">Termos de Uso</button>
       <span class="f-sep" aria-hidden="true">•</span>
@@ -776,7 +797,7 @@
     </nav>
     <p class="f-copy">© 2026 Perfil Alien Studio. Todos os direitos reservados.</p>
   </div>
-</footer>
+</div>
 
 <dialog class="legal-dialog" id="termosDialog" aria-labelledby="termosTitulo">
   <div class="legal-head">

@@ -3,6 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // Recarregar sempre abre no topo, na abertura. Sem restaurar a
+  // posicao de rolagem anterior e sem pular para uma ancora que
+  // tenha ficado no endereco, como a de servicos depois de tocar
+  // no link do rodape. Roda antes da pagina desenhar, para nao
+  // piscar no meio da pagina, e repete ao terminar de carregar
+  // so se a pessoa ainda nao tiver rolado por conta propria.
+  (function(){
+    if("scrollRestoration" in window.history){
+      window.history.scrollRestoration = "manual";
+    }
+    if(window.location.hash){
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    var userMoved = false;
+    ["touchstart", "wheel", "keydown", "pointerdown"].forEach(function(type){
+      window.addEventListener(type, function(){ userMoved = true; }, {passive:true, once:true});
+    });
+    function toTop(){
+      if(userMoved){ return; }
+      var root = document.documentElement;
+      var previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previous;
+    }
+    toTop();
+    document.addEventListener("DOMContentLoaded", toTop);
+    window.addEventListener("load", toTop);
+  })();
+</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#101110">
 <meta name="description" content="Design e branding para marcas que querem vender mais.">
@@ -321,9 +352,11 @@
   }
   /* cilindro leve nos servicos: a faixa tem perspectiva e cada card
      gira conforme a distancia do centro dela, como a parede de um
-     cilindro, recuando, apagando e desfocando um pouquinho nas
-     beiradas. O card perto do centro fica nitido, sem filtro, e o
-     desfoque cresce suave nos vizinhos, acompanhando a rolagem.
+     cilindro, recuando, apagando, escurecendo e desfocando um
+     pouquinho nas beiradas, mesclado com o fundo mas ainda visivel,
+     para dar para ver que tem outro card do lado para puxar. O card
+     perto do centro fica nitido, sem filtro, e o desfoque e o
+     escurecimento crescem suaves nos vizinhos, acompanhando a rolagem.
      Quem manda nos valores e a rolagem, pelo script, entao o
      transform e o filtro nao tem transicao, para acompanhar o dedo
      e o mouse sem atraso. O levantar do mouse e o apertar entram
@@ -1159,14 +1192,17 @@
         track.scrollTo({left: targetFor(i), behavior: reduced ? "auto" : "smooth"});
       }
       // Cilindro e foco: o card do centro fica de frente e nitido,
-      // sem filtro. Os vizinhos giram para fora, recuam, apagam e
-      // desfocam um pouquinho, no maximo 2px, com o desfoque
-      // crescendo suave conforme a distancia do centro, entao ao
-      // arrastar o foco passa de um card para o outro sem briga.
-      // Card longe da tela fica sem filtro, para nao pesar no
-      // celular, e o raio anda em passinhos de 0,2px pelo mesmo
-      // motivo. So mexe nas variaveis quando o valor muda, e com
-      // movimento reduzido nao gira nem desfoca nada.
+      // sem filtro. Os vizinhos giram para fora, recuam, apagam,
+      // escurecem e desfocam um pouquinho, no maximo 2px de
+      // desfoque, brilho ate 0,68 e cor ate 0,72, mesclados com o
+      // fundo mas sem sumir, ainda dando para ver que tem outro
+      // card do lado para puxar. Tudo cresce suave conforme a
+      // distancia do centro, entao ao arrastar o foco passa de um
+      // card para o outro sem briga. Card longe da tela fica sem
+      // filtro, para nao pesar no celular, e os valores andam em
+      // passinhos pelo mesmo motivo. So mexe nas variaveis quando
+      // o valor muda, e com movimento reduzido nao gira, nao
+      // escurece nem desfoca nada.
       function updateCylinder(){
         if(!cylinder || reduced){ return; }
         var center = track.scrollLeft + track.clientWidth / 2;
@@ -1177,12 +1213,19 @@
           var ry = (clamped * 42).toFixed(1) + "deg";
           var tz = Math.round(-dist * dist * 190) + "px";
           var sc = (1 - dist * 0.07).toFixed(3);
-          var op = (1 - dist * 0.22).toFixed(2);
+          var op = (1 - dist * 0.3).toFixed(2);
           var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
-          var blur = Math.round(blurT * blurT * (3 - 2 * blurT) * 2 * 5) / 5;
+          var dim = blurT * blurT * (3 - 2 * blurT);
+          var blur = Math.round(dim * 2 * 5) / 5;
+          var bright = Math.round((1 - dim * 0.32) * 50) / 50;
+          var sat = Math.round((1 - dim * 0.28) * 50) / 50;
           var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&
             card.offsetLeft < track.scrollLeft + track.clientWidth + 80;
-          var filter = near && blur >= 0.2 ? "blur(" + blur.toFixed(1) + "px)" : "none";
+          var filter = "none";
+          if(near && (blur >= 0.2 || bright < 1)){
+            filter = "brightness(" + bright.toFixed(2) + ") saturate(" + sat.toFixed(2) + ")";
+            if(blur >= 0.2){ filter = "blur(" + blur.toFixed(1) + "px) " + filter; }
+          }
           var key = ry + "|" + tz + "|" + sc + "|" + op + "|" + filter;
           if(card.__cyl === key){ return; }
           card.__cyl = key;
@@ -1221,6 +1264,9 @@
       prevBtn.addEventListener("click", function(){ goTo(current - 1); });
       nextBtn.addEventListener("click", function(){ goTo(current + 1); });
       window.addEventListener("resize", paint);
+      // Abertura sempre do comeco: nem a faixa guarda a posicao
+      // de antes de recarregar.
+      track.scrollLeft = 0;
       paint();
 
       // Arrastar com o mouse no computador. No toque, a rolagem nativa cuida.

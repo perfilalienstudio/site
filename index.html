@@ -28,14 +28,26 @@
 <style>
   /* tokens: cor, espacamento, raio, tipo e movimento num sistema so */
   :root{
+    /* modo escuro em camadas: quanto mais perto de quem usa, mais clara a superficie.
+       pagina, cartao, cartao em destaque e janela flutuante, nessa ordem */
     --bg:#101110;
     --panel:#171917;
     --panel-2:#1e201c;
+    --elevated:#262824;
+    --legal-bg:#0c0d0c;
     --ink:#f2f2ec;
     --muted:#b0b2a7;
     --line:#2c2e2a;
+    /* borda com transparencia, se mistura com qualquer fundo em vez de cor fixa */
+    --border:rgb(255 255 255 / 0.12);
+    --border-soft:rgb(255 255 255 / 0.08);
     --lime:#c6f221;
     --lime-ink:#171a0d;
+    --ask-muted:#2c3118;
+    --ask-muted-hover:#3c3e38;
+    /* degrade do verde da marca, com reserva em hexadecimal */
+    --lime-grad:linear-gradient(135deg,#d4f73c,var(--lime) 55%,#b8e617);
+    --panel-grad:linear-gradient(160deg,var(--panel-2),var(--panel) 70%);
 
     --space-2:8px;  --space-3:12px; --space-4:16px; --space-5:20px;
     --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
@@ -46,6 +58,12 @@
     --radius-card:20px;
     --radius-box:24px;
     --radius-pill:999px;
+    /* raio concentrico: o de dentro e o de fora menos o espacamento.
+       Nos cards a imagem encosta na borda, entao o respiro e so o 1px da borda */
+    --pad-inner:8px;
+    --radius-inner:calc(var(--radius-card) - var(--pad-inner));
+    --radius-box-inner:calc(var(--radius-box) - var(--pad-inner));
+    --radius-flush:calc(var(--radius-card) - 1px);
 
     --text-sm:.9375rem;
     --text-base:1rem;
@@ -60,10 +78,32 @@
   @media(min-width:860px){
     :root{--gap-section:var(--space-24);--gap-close:var(--space-12)}
   }
+  /* paleta em OKLCH: mesmos tons de antes, com brilho e croma controlados
+     e o verde lima da marca mantido. O hexadecimal acima fica de reserva */
+  @supports(color:oklch(50% 0.1 120)){
+    :root{
+      --bg:oklch(17.6% 0.003 145);
+      --panel:oklch(21% 0.005 145);
+      --panel-2:oklch(24% 0.008 129);
+      --elevated:oklch(27.3% 0.008 129);
+      --legal-bg:oklch(15.7% 0.003 145);
+      --ink:oklch(95.9% 0.008 107);
+      --muted:oklch(75.9% 0.016 115);
+      --line:oklch(29.8% 0.008 129);
+      --lime:oklch(89.8% 0.212 122);
+      --lime-ink:oklch(21% 0.024 119);
+      --ask-muted:oklch(30.1% 0.042 118);
+      --ask-muted-hover:oklch(36% 0.01 122);
+      /* degrade interpolado em OKLCH, o meio continua vivo, sem apagar */
+      --lime-grad:linear-gradient(135deg in oklch,oklch(92% 0.205 122),var(--lime) 55%,oklch(86% 0.21 123));
+      --panel-grad:linear-gradient(160deg in oklch,var(--panel-2),var(--panel) 70%);
+    }
+  }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0;background:var(--bg);color:var(--ink);
+    min-height:100vh;min-height:100dvh;
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:var(--text-base);line-height:var(--leading-body);
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
@@ -90,11 +130,11 @@
     transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);
   }
   .btn:active{transform:translateY(1px) scale(.99)}
-  .btn-lime{background:var(--lime);color:var(--lime-ink)}
+  .btn-lime{background:var(--lime-grad);color:var(--lime-ink)}
   .btn-lime:hover,.btn-lime:active{background:var(--ink);color:var(--bg)}
   .btn-light{background:var(--ink);color:var(--bg)}
   .btn-light:hover,.btn-light:active{background:var(--lime);color:var(--lime-ink)}
-  .btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn-line{background:transparent;border-color:var(--border);color:var(--ink)}
   .btn-line:hover{border-color:var(--ink)}
   .btn-line:active{border-color:var(--lime);color:var(--lime)}
 
@@ -153,7 +193,7 @@
   .follow-link{
     display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:10px 2px;
     font-weight:600;font-size:var(--text-base);text-decoration:none;color:var(--ink);
-    border-bottom:1px solid var(--line);
+    border-bottom:1px solid var(--border);
     transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease);
   }
   .follow-link:hover{border-color:var(--lime)}
@@ -177,6 +217,10 @@
   .services{padding-top:var(--space-10)}
   @media(min-width:860px){.services{padding-top:var(--space-12)}}
   .service-track{
+    /* some nas beiradas so dentro do respiro lateral, o card inteiro fica visivel */
+    --fade:22px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
     position:relative;display:flex;gap:var(--space-3);
     overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;scroll-padding-inline:22px;
@@ -186,14 +230,14 @@
   }
   .service-track::-webkit-scrollbar{display:none}
   @media(min-width:860px){
-    .service-track{gap:var(--space-4);margin-inline:-44px;padding-inline:44px;scroll-padding-inline:44px;cursor:grab}
+    .service-track{--fade:44px;gap:var(--space-4);margin-inline:-44px;padding-inline:44px;scroll-padding-inline:44px;cursor:grab}
     .service-track.dragging{cursor:grabbing;scroll-snap-type:none}
     .service-track.dragging .service{pointer-events:none}
   }
   .service{
     position:relative;display:flex;flex-direction:column;overflow:hidden;
     flex:0 0 min(78%,320px);scroll-snap-align:start;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-card);
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-card);
     text-decoration:none;
     transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
@@ -202,12 +246,14 @@
   .services .cta-row{margin-top:var(--space-6)}
   .service-img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
+    border-radius:var(--radius-flush) var(--radius-flush) 0 0;
     background:var(--panel-2);-webkit-user-drag:none;user-select:none;
   }
   .service-cap{
     display:flex;align-items:center;justify-content:space-between;gap:14px;
     flex:1;min-height:112px;padding:16px 18px 18px;
-    background:var(--panel);border-top:1px solid var(--line);
+    border-radius:0 0 var(--radius-flush) var(--radius-flush);
+    background:var(--panel);border-top:1px solid var(--border);
     transition:background var(--dur-fast) var(--ease);
   }
   @media(min-width:860px){.service-cap{min-height:122px;padding:18px 20px 20px}}
@@ -216,27 +262,27 @@
   .service p{margin:5px 0 0;color:var(--muted);line-height:1.45;font-size:.94rem}
   .s-arr{
     flex:0 0 auto;font-size:1.05rem;font-weight:600;color:var(--lime);
-    opacity:0;transform:translate(-4px,4px);
-    transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);
+    opacity:0;transform:translate(-4px,4px);filter:blur(4px);
+    transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),filter var(--dur) var(--ease);
   }
   @media(hover:hover){
     .service:hover{transform:translateY(-2px);border-color:var(--lime)}
     .service:hover .service-cap{background:var(--panel-2)}
-    .service:hover .s-arr{opacity:1;transform:none}
+    .service:hover .s-arr{opacity:1;transform:none;filter:none}
   }
   .service:focus-visible{border-color:var(--lime)}
   .service:focus-visible .service-cap{background:var(--panel-2)}
-  .service:focus-visible .s-arr{opacity:1;transform:none}
+  .service:focus-visible .s-arr{opacity:1;transform:none;filter:none}
   .service>*{pointer-events:none}
   .service:active{transform:translateY(-2px) scale(.985);border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
   .service:active .service-cap{background:var(--panel-2)}
-  .service:active .s-arr{opacity:1;transform:none}
+  .service:active .s-arr{opacity:1;transform:none;filter:none}
 
   /* ultimo card dos servicos, verde igual ao botao Pedir orcamento, sem imagem,
      bloco de texto centralizado no card, texto retinho alinhado a esquerda dentro dele */
   .service-ask{
     align-items:center;justify-content:center;text-align:left;
-    padding:32px 24px;background:var(--lime);border-color:var(--lime);color:var(--lime-ink);
+    padding:32px 24px;background:var(--lime-grad);border-color:var(--lime);color:var(--lime-ink);
   }
   .service-ask-text{width:min(100%,14rem);text-align:left}
   .service-ask h3{
@@ -245,27 +291,31 @@
   }
   @media(min-width:860px){.service-ask h3{font-size:1.28rem}}
   .service-ask p{
-    margin-top:8px;color:#2c3118;
+    margin-top:8px;color:var(--ask-muted);
     font-size:.94rem;line-height:1.45;text-wrap:pretty;
   }
   .service-ask .s-arr{
     position:absolute;right:20px;bottom:18px;
-    color:var(--lime-ink);opacity:1;transform:none;
+    color:var(--lime-ink);opacity:1;transform:none;filter:none;
   }
   @media(hover:hover){
     .service-ask:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-    .service-ask:hover p{color:#3c3e38}
+    .service-ask:hover p{color:var(--ask-muted-hover)}
     .service-ask:hover .s-arr{color:var(--bg)}
   }
   .service-ask:focus-visible{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-  .service-ask:focus-visible p{color:#3c3e38}
+  .service-ask:focus-visible p{color:var(--ask-muted-hover)}
   .service-ask:focus-visible .s-arr{color:var(--bg)}
   .service-ask:active{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--ink)}
-  .service-ask:active p{color:#3c3e38}
+  .service-ask:active p{color:var(--ask-muted-hover)}
   .service-ask:active .s-arr{color:var(--bg)}
 
   /* trabalhos, carrossel horizontal de puxar, uma capa do lado da outra */
   .work-grid{
+    /* some nas beiradas so dentro do respiro lateral, o card inteiro fica visivel */
+    --fade:22px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
     position:relative;display:flex;gap:var(--space-3);
     overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;scroll-padding-inline:22px;
@@ -275,41 +325,43 @@
   }
   .work-grid::-webkit-scrollbar{display:none}
   @media(min-width:860px){
-    .work-grid{gap:var(--space-4);margin-inline:-44px;padding-inline:44px;scroll-padding-inline:44px;cursor:grab}
+    .work-grid{--fade:44px;gap:var(--space-4);margin-inline:-44px;padding-inline:44px;scroll-padding-inline:44px;cursor:grab}
     .work-grid.dragging{cursor:grabbing;scroll-snap-type:none}
     .work-grid.dragging .work{pointer-events:none}
   }
   .work{
     flex:0 0 min(82%,420px);scroll-snap-align:start;
     display:flex;flex-direction:column;overflow:hidden;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-card);
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-card);
     text-decoration:none;
     transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
   .work img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
-    background:var(--panel-2);border-bottom:1px solid var(--line);
+    border-radius:var(--radius-flush) var(--radius-flush) 0 0;
+    background:var(--panel-2);border-bottom:1px solid var(--border);
   }
   .work-cap{
     display:flex;align-items:center;justify-content:space-between;gap:14px;
     min-height:76px;padding:16px 18px 18px;
+    border-radius:0 0 var(--radius-flush) var(--radius-flush);
   }
   .work-cap h3{margin:0;font-size:1.08rem;font-weight:600;letter-spacing:-.015em;line-height:1.2}
   .work-cap p{margin:4px 0 0;color:var(--muted);font-size:.94rem;line-height:1.4}
   .w-arr{
     flex:0 0 auto;font-size:1.05rem;font-weight:600;color:var(--lime);
-    opacity:0;transform:translate(-4px,4px);
-    transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);
+    opacity:0;transform:translate(-4px,4px);filter:blur(4px);
+    transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),filter var(--dur) var(--ease);
   }
   @media(hover:hover){
     .work:hover{transform:translateY(-2px);border-color:var(--lime);background:var(--panel-2)}
-    .work:hover .w-arr{opacity:1;transform:none}
+    .work:hover .w-arr{opacity:1;transform:none;filter:none}
   }
   .work:focus-visible{border-color:var(--lime);background:var(--panel-2)}
-  .work:focus-visible .w-arr{opacity:1;transform:none}
+  .work:focus-visible .w-arr{opacity:1;transform:none;filter:none}
   .work>*{pointer-events:none}
   .work:active{transform:translateY(-2px) scale(.985);border-color:var(--lime);background:var(--panel-2);box-shadow:0 0 0 2px var(--lime)}
-  .work:active .w-arr{opacity:1;transform:none}
+  .work:active .w-arr{opacity:1;transform:none;filter:none}
   @media(min-width:640px){.work{flex-basis:46%}}
   @media(min-width:960px){.work{flex-basis:calc((100% - 32px)/3 - 28px)}}
   .work img{-webkit-user-drag:none;user-select:none}
@@ -331,7 +383,7 @@
   @media(min-width:860px){.work-arrows{display:flex}}
   .work-arrow{
     width:48px;height:48px;border-radius:var(--radius-pill);cursor:pointer;
-    background:transparent;border:1px solid var(--line);color:var(--ink);
+    background:transparent;border:1px solid var(--border);color:var(--ink);
     font:inherit;font-size:1.05rem;line-height:1;
     display:inline-flex;align-items:center;justify-content:center;
     transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),opacity var(--dur-fast) var(--ease);
@@ -344,7 +396,7 @@
   /* fechamento, com o mesmo respiro da abertura */
   .closing{padding-top:calc(var(--gap-section) + var(--space-8));padding-bottom:calc(var(--gap-section) + var(--space-8))}
   @media(min-width:860px){.closing{padding-top:calc(var(--gap-section) + var(--space-10));padding-bottom:calc(var(--gap-section) + var(--space-10))}}
-  .closing-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-box);padding:48px 30px 44px}
+  .closing-box{background:var(--panel-grad);border:1px solid var(--border);border-radius:var(--radius-box);padding:48px 30px 44px}
   @media(min-width:860px){.closing-box{padding:68px 72px 60px}}
   .closing-box h2{max-width:16em;line-height:1.18}
   .closing-box p{margin:var(--space-6) 0 0;line-height:1.78;font-size:1.04rem;max-width:34em;color:var(--muted)}
@@ -356,6 +408,17 @@
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
   }
   .copied{margin:var(--space-5) 0 0;font-weight:600;color:var(--ink);min-height:1.4em}
+  /* troca de icone com desfoque: os dois icones ocupam o mesmo lugar no botao.
+     Traco 2.5 acompanha o peso 600 do texto do botao */
+  .copy-icons{display:inline-grid;place-items:center;width:20px;height:20px;flex:0 0 auto}
+  .copy-icons svg{
+    grid-area:1 / 1;width:20px;height:20px;display:block;
+    fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;
+    transition:opacity var(--dur) var(--ease),filter var(--dur) var(--ease);
+  }
+  .copy-icons .icon-check{opacity:0;filter:blur(4px)}
+  .copy-btn.is-copied .icon-copy{opacity:0;filter:blur(4px)}
+  .copy-btn.is-copied .icon-check{opacity:1;filter:none}
   /* redes sociais, um espacozinho depois da caixa da primeira ideia,
      rotulo centralizado e os simbolozinhos do Instagram e do Facebook */
   .social-end{
@@ -372,11 +435,12 @@
   .social-icon{
     display:inline-flex;align-items:center;justify-content:center;
     width:56px;height:56px;border-radius:var(--radius-pill);
-    background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    background:var(--panel);border:1px solid var(--border);color:var(--ink);
     text-decoration:none;
     transition:transform var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
-  .social-icon svg{flex:0 0 auto;display:block}
+  .social-icon svg{flex:0 0 auto;display:block;width:24px;height:24px}
+  .social-icon svg [stroke]{stroke-width:2.5}
   @media(hover:hover){
     .social-icon:hover{transform:translateY(-2px);background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
   }
@@ -387,7 +451,7 @@
   footer{padding:0 0 var(--space-10);color:var(--muted);font-size:.95rem}
   .foot{
     display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-4);
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-box);
+    background:var(--panel-grad);border:1px solid var(--border);border-radius:var(--radius-box);
     padding:36px 16px 32px;
   }
   @media(min-width:860px){.foot{padding:48px 72px 44px}}
@@ -399,7 +463,7 @@
   footer a:active{color:var(--lime)}
   .f-mail{
     min-height:48px;padding:11px 24px;margin-top:var(--space-2);max-width:100%;
-    background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-pill);
+    background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-pill);
     transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease);
   }
   .f-mail:hover,.f-mail:active,.f-mail:focus-visible{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
@@ -421,7 +485,7 @@
   /* faixa legal propria no finalzinho, fora da caixa do rodape:
      fundo um tom mais escuro, separada por linha, termos e direitos reservados */
   .legal-bar{
-    border-top:1px solid var(--line);background:#0c0d0c;
+    border-top:1px solid var(--border);background:var(--legal-bg);
     padding:var(--space-4) 0 var(--space-6);color:var(--muted);
   }
   .legal-bar-inner{
@@ -452,12 +516,13 @@
 
   /* termos e privacidade, janela por cima da pagina */
   .legal-dialog{
-    width:min(calc(100% - 32px),680px);max-height:min(86dvh,760px);
+    width:min(calc(100% - 32px),680px);
+    max-height:min(86vh,760px);max-height:min(86dvh,760px);
     margin:auto;padding:0;overflow:hidden;
-    background:var(--panel);color:var(--ink);
-    border:1px solid var(--line);border-radius:var(--radius-box);
+    background:var(--elevated);color:var(--ink);
+    border:1px solid var(--border-soft);border-radius:var(--radius-box);
   }
-  .legal-dialog::backdrop{background:rgba(8,9,8,.78)}
+  .legal-dialog::backdrop{background:rgba(8,9,8,.78);background:oklch(12% 0.003 145 / 0.78)}
   .legal-head{
     display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
     padding:28px 28px 0;
@@ -465,7 +530,7 @@
   .legal-head h2{font-size:1.55rem}
   .legal-close{
     flex:0 0 auto;width:44px;height:44px;border-radius:var(--radius-pill);cursor:pointer;
-    background:transparent;border:1px solid var(--line);color:var(--ink);
+    background:var(--panel-2);border:1px solid var(--border-soft);color:var(--ink);
     font:inherit;font-size:1.15rem;line-height:1;
     display:inline-flex;align-items:center;justify-content:center;
     transition:border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease);
@@ -474,7 +539,7 @@
     border-color:var(--lime);color:var(--lime-ink);background:var(--lime);
   }
   .legal-body{
-    overflow-y:auto;max-height:calc(min(86dvh,760px) - 92px);
+    overflow-y:auto;max-height:calc(min(86vh,760px) - 92px);max-height:calc(min(86dvh,760px) - 92px);
     padding:6px 28px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     color:var(--muted);font-size:.98rem;line-height:1.65;text-align:left;
   }
@@ -495,7 +560,9 @@
   .dock{
     position:fixed;left:0;right:0;bottom:0;z-index:70;
     padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:rgba(16,17,16,.96);border-top:1px solid var(--line);
+    background:rgba(38,40,36,.92);background:oklch(27.3% 0.008 129 / 0.92);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border-soft);
     display:flex;gap:10px;align-items:center;
     transform:translateY(110%);pointer-events:none;
     transition:transform 300ms var(--ease);
@@ -511,7 +578,7 @@
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg{transition:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
   }
 </style>
@@ -756,7 +823,7 @@
         <h2 id="ideia-titulo">Receba uma primeira ideia para a sua marca</h2>
         <p>Chame no WhatsApp ou na DM contando <strong>o seu negócio, o produto, o preço e a data</strong> que você quer divulgar. O @perfilalienstudio monta uma primeira ideia para você avaliar, sem compromisso.</p>
         <div class="closing-actions">
-          <button type="button" class="btn btn-light" id="copyBtn">Copiar mensagem pronta</button>
+          <button type="button" class="btn btn-light copy-btn" id="copyBtn"><span class="copy-icons" aria-hidden="true"><svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><span class="copy-label">Copiar mensagem pronta</span></button>
           <a class="btn btn-line" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Chamar no WhatsApp</a>
           <a class="btn btn-line" href="https://www.instagram.com/perfilalienstudio/">Chamar na DM</a>
         </div>
@@ -1022,8 +1089,20 @@
       "Produto que quero divulgar: \n" +
       "Preço: \n" +
       "Data da divulgação: ";
-    document.getElementById("copyBtn").addEventListener("click", function(){
-      function done(){ feedback.textContent = "Mensagem copiada. É só colar na DM e completar os dados."; }
+    var copyBtn = document.getElementById("copyBtn");
+    var copyLabel = copyBtn.querySelector(".copy-label");
+    var copyTimer = null;
+    copyBtn.addEventListener("click", function(){
+      function done(){
+        feedback.textContent = "Mensagem copiada. É só colar na DM e completar os dados.";
+        copyBtn.classList.add("is-copied");
+        copyLabel.textContent = "Mensagem copiada";
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(function(){
+          copyBtn.classList.remove("is-copied");
+          copyLabel.textContent = "Copiar mensagem pronta";
+        }, 2600);
+      }
       function fallback(){
         var ta = document.createElement("textarea");
         ta.value = message;
@@ -1034,7 +1113,7 @@
         ta.select();
         try { ta.setSelectionRange(0, message.length); } catch(e){}
         try { document.execCommand("copy"); done(); }
-        catch(e){ feedback.textContent = "Não consegui copiar aqui. Chame na DM e conte seu negócio, produto, preço e data."; }
+        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem pronta"; feedback.textContent = "Não consegui copiar aqui. Chame na DM e conte seu negócio, produto, preço e data."; }
         document.body.removeChild(ta);
       }
       if(navigator.clipboard && navigator.clipboard.writeText){

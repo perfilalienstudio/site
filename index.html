@@ -354,8 +354,9 @@
      gira conforme a distancia do centro dela, como a parede de um
      cilindro, recuando nas beiradas. O vizinho fica como previa,
      visivel o bastante para dar vontade de puxar, sem brigar com
-     o card central nitido e vivo: sem opacidade e sem desfoque,
-     so meio apagado, com brilho e cor um pouco menores.
+     o card central nitido e vivo: sem desfoque, so meio apagado,
+     com a opacidade um pouquinho menor, menos clarinho antes de
+     entrar no foco, e brilho e cor um pouco menores.
      O card perto do centro fica nitido, sem filtro, e o
      escurecimento cresce suave nos vizinhos, acompanhando
      a rolagem.
@@ -582,34 +583,40 @@
   .copy-icons .icon-check{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-copy{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-check{opacity:1;filter:none}
-  /* menu de acao liquida, no lugar do botao fixo antigo: uma pilula
-     de vidro escuro centralizada no finalzinho da tela, que so
-     aparece depois de rolar e passar do botao de orcamento abaixo
-     de Servicos, e some ao subir de novo. Ao tocar, a mesma pilula
-     cresce para cima como um bloco so de vidro, sem barrinha
-     separando os itens, com os itens saindo de perto do botao.
-     Vidro escuro translucido com desfoque atras, brilho fino na
-     borda de cima e texto claro legivel sobre qualquer card */
+  /* menu de acao liquida, no lugar do botao fixo antigo: um circulo
+     de vidro escuro centralizado no finalzinho da tela, do mesmo
+     tamanho e formato circular dos quadradinhos dos itens, com o
+     Pedir orcamento no WhatsApp em circulo verde igual ao item dele.
+     So aparece ao rolar e passar do botao de orcamento abaixo de
+     Servicos, descolando de baixo parecido com o botao fixo antigo,
+     e some ao subir de novo. Ao tocar, o circulo cresce para cima
+     como um bloco so de vidro, sem barrinha separando os itens, com
+     os itens saindo de perto do botao. Vidro escuro translucido com
+     desfoque atras, brilho fino na borda de cima e texto claro
+     legivel sobre qualquer card */
   .liquid-wrap{
+    --liquid-circle:48px;
     position:fixed;left:50%;z-index:70;
     bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     opacity:0;visibility:hidden;pointer-events:none;
-    transform:translate(-50%,28px) scale(.92);
+    transform:translate(-50%,36px) scale(.8);filter:blur(6px);
     transition:opacity 320ms var(--ease),
-      transform 520ms cubic-bezier(.3,1.3,.4,1),
+      transform 560ms cubic-bezier(.3,1.35,.4,1),
+      filter 320ms var(--ease),
       visibility 0s linear 340ms;
   }
   .liquid-wrap.is-visible{
     opacity:1;visibility:visible;pointer-events:auto;
-    transform:translate(-50%,0) scale(1);
+    transform:translate(-50%,0) scale(1);filter:none;
     transition:opacity 320ms var(--ease),
-      transform 520ms cubic-bezier(.3,1.3,.4,1),
+      transform 560ms cubic-bezier(.3,1.35,.4,1),
+      filter 320ms var(--ease),
       visibility 0s;
   }
   .liquid-panel{
     position:relative;isolation:isolate;overflow:hidden;
-    width:min(212px,calc(100vw - 32px));
-    padding:6px;border-radius:34px;
+    width:calc(var(--liquid-circle) + 12px);
+    padding:6px;border-radius:var(--radius-pill);
     background:rgb(28 30 27 / 0.58);
     -webkit-backdrop-filter:blur(20px) saturate(170%);
     backdrop-filter:blur(20px) saturate(170%);
@@ -630,7 +637,7 @@
     .liquid-panel{background:rgb(30 32 28 / 0.94)}
   }
   .liquid-wrap.is-open .liquid-panel{
-    width:min(348px,calc(100vw - 28px));
+    width:min(362px,calc(100vw - 24px));
     border-radius:30px;
   }
   /* itens recolhidos dentro da pilula, a altura abre junto com ela */
@@ -650,8 +657,9 @@
     display:flex;flex-direction:column;gap:2px;padding-bottom:6px;
   }
   .liquid-item{
-    display:flex;align-items:center;gap:12px;min-height:54px;
-    padding:8px 14px 8px 9px;border-radius:22px;
+    display:flex;align-items:center;gap:12px;
+    min-height:calc(var(--liquid-circle) + 16px);
+    padding:8px 14px 8px 8px;border-radius:24px;
     color:var(--ink);font-weight:600;font-size:var(--text-base);
     letter-spacing:-.01em;line-height:1.25;text-decoration:none;
     opacity:0;transform:translateY(14px) scale(.96);filter:blur(4px);
@@ -668,11 +676,12 @@
   .liquid-item:focus-visible{outline-offset:-2px}
   .liquid-item-icon{
     flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-    width:38px;height:38px;border-radius:var(--radius-pill);
+    width:var(--liquid-circle);height:var(--liquid-circle);
+    border-radius:var(--radius-pill);
     background:rgb(255 255 255 / 0.08);color:var(--ink);
   }
   .liquid-item-icon svg{
-    width:20px;height:20px;display:block;fill:none;stroke:currentColor;
+    width:22px;height:22px;display:block;fill:none;stroke:currentColor;
     stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
   }
   /* a acao principal ganha o verde da marca, as outras ficam no vidro */
@@ -685,49 +694,60 @@
   .liquid-item:hover .liquid-item-arr,.liquid-item:focus-visible .liquid-item-arr{
     color:var(--lime);transform:translate(1px,-1px);
   }
-  /* botao que abre e fecha, na base da pilula */
+  /* botao que abre e fecha, na base do bloco: circulo verde do
+     mesmo tamanho dos quadradinhos dos itens, bem parecido com o
+     item de orcamento, com o simbolo do WhatsApp. Ao abrir, o
+     simbolo troca com desfoque pelo x de fechar e o circulo volta
+     para o vidro, para nao repetir o item de orcamento */
   .liquid-trigger{
-    position:relative;z-index:1;width:100%;min-height:56px;
-    display:flex;align-items:center;justify-content:center;gap:10px;
-    padding:10px 18px;border:none;border-radius:28px;cursor:pointer;
-    background:transparent;color:var(--ink);
-    font:inherit;font-weight:600;font-size:var(--text-base);letter-spacing:-.01em;
-    transition:background var(--dur-fast) var(--ease);
-  }
-  .liquid-trigger:hover{background:rgb(255 255 255 / 0.07)}
-  .liquid-trigger:active{background:rgb(255 255 255 / 0.1)}
-  .liquid-trigger:focus-visible{outline-offset:-2px}
-  .liquid-plus{
-    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-    width:28px;height:28px;border-radius:var(--radius-pill);
+    position:relative;z-index:1;display:grid;place-items:center;
+    width:var(--liquid-circle);height:var(--liquid-circle);
+    margin:0 auto;padding:0;border:none;cursor:pointer;
+    border-radius:var(--radius-pill);
     background:var(--lime-grad);color:var(--lime-ink);
-    transition:transform 420ms cubic-bezier(.3,1.4,.4,1);
+    font:inherit;
+    transition:background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
   }
-  .liquid-plus svg{
-    width:16px;height:16px;display:block;fill:none;stroke:currentColor;
-    stroke-width:2.6;stroke-linecap:round;
+  .liquid-trigger:hover{background:var(--ink);color:var(--bg)}
+  .liquid-trigger:active{transform:scale(.96)}
+  .liquid-trigger:focus-visible{outline-offset:2px}
+  .liquid-wrap.is-open .liquid-trigger{
+    background:rgb(255 255 255 / 0.1);color:var(--ink);
   }
-  .liquid-wrap.is-open .liquid-plus{transform:rotate(45deg)}
-  /* o rotulo troca com desfoque, Pedir orcamento vira Fechar */
-  .liquid-trigger-labels{display:inline-grid;place-items:center}
-  .liquid-trigger-labels>span{
-    grid-area:1 / 1;white-space:nowrap;
-    transition:opacity var(--dur) var(--ease),filter var(--dur) var(--ease);
+  .liquid-wrap.is-open .liquid-trigger:hover{
+    background:rgb(198 242 33 / 0.16);color:var(--lime);
   }
-  .liquid-trigger-labels .label-close{opacity:0;filter:blur(4px)}
-  .liquid-wrap.is-open .liquid-trigger-labels .label-open{opacity:0;filter:blur(4px)}
-  .liquid-wrap.is-open .liquid-trigger-labels .label-close{opacity:1;filter:none}
+  .liquid-trigger-icons{display:inline-grid;place-items:center}
+  .liquid-trigger-icons svg{
+    grid-area:1 / 1;width:22px;height:22px;display:block;
+    fill:none;stroke:currentColor;stroke-width:2.4;
+    stroke-linecap:round;stroke-linejoin:round;
+    transition:opacity var(--dur) var(--ease),filter var(--dur) var(--ease),
+      transform 420ms cubic-bezier(.3,1.4,.4,1);
+  }
+  .liquid-trigger-icons .icon-close{
+    opacity:0;filter:blur(4px);transform:rotate(-45deg) scale(.8);
+  }
+  .liquid-wrap.is-open .liquid-trigger-icons .icon-open{
+    opacity:0;filter:blur(4px);transform:rotate(45deg) scale(.8);
+  }
+  .liquid-wrap.is-open .liquid-trigger-icons .icon-close{
+    opacity:1;filter:none;transform:none;
+  }
   @media(prefers-reduced-motion:reduce){
     .liquid-wrap,.liquid-wrap.is-visible{
-      transform:translate(-50%,0);
+      transform:translate(-50%,0);filter:none;
       transition:opacity 160ms linear,visibility 0s linear 180ms;
     }
     .liquid-wrap.is-visible{transition:opacity 160ms linear,visibility 0s}
     .liquid-panel,.liquid-items,.liquid-wrap.is-open .liquid-items,
     .liquid-item,.liquid-wrap.is-open .liquid-item,
-    .liquid-plus,.liquid-trigger-labels>span,.liquid-item-arr{transition:none}
+    .liquid-trigger,.liquid-trigger-icons svg,.liquid-item-arr{transition:none}
     .liquid-item{transform:none;filter:none}
-    .liquid-item:active{transform:none}
+    .liquid-item:active,.liquid-trigger:active{transform:none}
+    .liquid-trigger-icons svg{transform:none;filter:none}
   }
   @media print{.liquid-wrap{display:none}}
 
@@ -1278,21 +1298,23 @@
           <span class="liquid-item-label">Pedir orçamento no WhatsApp</span>
           <span class="liquid-item-arr" aria-hidden="true">↗</span>
         </a>
-        <a class="liquid-item" style="--d:55ms" href="https://www.instagram.com/perfilalienstudio/">
-          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
-          <span class="liquid-item-label">Instagram</span>
-          <span class="liquid-item-arr" aria-hidden="true">↗</span>
-        </a>
-        <a class="liquid-item" style="--d:0ms" href="https://www.behance.net/perfilalienstudio" aria-label="Portfólio no Behance">
+        <a class="liquid-item" style="--d:55ms" href="https://www.behance.net/perfilalienstudio" aria-label="Portfólio no Behance">
           <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
           <span class="liquid-item-label">Portfólio</span>
           <span class="liquid-item-arr" aria-hidden="true">↗</span>
         </a>
+        <a class="liquid-item" style="--d:0ms" href="https://www.instagram.com/perfilalienstudio/">
+          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
+          <span class="liquid-item-label">Instagram</span>
+          <span class="liquid-item-arr" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
-    <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu de ações rápidas">
-      <span class="liquid-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span class="liquid-trigger-labels" aria-hidden="true"><span class="label-open">Pedir orçamento</span><span class="label-close">Fechar</span></span>
+    <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram">
+      <span class="liquid-trigger-icons" aria-hidden="true">
+        <svg class="icon-open" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </span>
     </button>
   </div>
 </nav>
@@ -1340,9 +1362,10 @@
       }
       // Cilindro e foco: o card do centro fica de frente, nitido e
       // vivo, sem filtro. Os vizinhos giram para fora, recuam e
-      // ficam como previa, sem brigar com o central, sem opacidade
-      // e sem desfoque: so meio apagados, brilho ate 0,80 e cor
-      // ate 0,85, visiveis o bastante para dar vontade de puxar.
+      // ficam como previa, sem brigar com o central e sem desfoque:
+      // so meio apagados, opacidade um pouquinho menor, ate 0,88,
+      // menos clarinhos antes de entrar no foco, brilho ate 0,80
+      // e cor ate 0,85, visiveis o bastante para dar vontade de puxar.
       // Tudo cresce suave conforme a distancia do centro, entao ao
       // arrastar o foco passa de um card para o outro sem briga.
       // Card longe da tela fica sem filtro, para nao pesar no
@@ -1363,11 +1386,13 @@
           var dim = dimT * dimT * (3 - 2 * dimT);
           var bright = Math.round((1 - dim * 0.2) * 50) / 50;
           var sat = Math.round((1 - dim * 0.15) * 50) / 50;
+          var op = Math.round((1 - dim * 0.12) * 50) / 50;
           var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&
             card.offsetLeft < track.scrollLeft + track.clientWidth + 80;
           var filter = "none";
           if(near && bright < 1){
-            filter = "brightness(" + bright.toFixed(2) + ") saturate(" + sat.toFixed(2) + ")";
+            filter = "opacity(" + op.toFixed(2) + ") brightness(" + bright.toFixed(2) +
+              ") saturate(" + sat.toFixed(2) + ")";
           }
           var key = ry + "|" + tz + "|" + sc + "|" + filter;
           if(card.__cyl === key){ return; }
@@ -1552,11 +1577,12 @@
       } else { fallback(); }
     });
 
-    // Menu de acao liquida: aparece centralizado embaixo logo depois
-    // de rolar e passar do botao de orcamento abaixo de Servicos, do
-    // mesmo jeito que o botao fixo antigo aparecia, e some ao subir
-    // de novo para o topo. Tocar no botao abre os itens, tocar fora,
-    // apertar Esc ou escolher um item fecha.
+    // Menu de acao liquida: aparece centralizado embaixo logo ao
+    // rolar e passar do botao Pedir orcamento no WhatsApp que fica
+    // logo abaixo de Servicos, assim que esse botao comeca a sair
+    // pelo topo da tela, descolando parecido com o botao fixo
+    // antigo, e some ao subir de novo. Tocar no circulo abre os
+    // itens, tocar fora, apertar Esc ou escolher um item fecha.
     var liquidMenu = document.getElementById("liquidMenu");
     var liquidTrigger = document.getElementById("liquidTrigger");
     var mainCta = document.getElementById("mainCta");
@@ -1566,7 +1592,7 @@
         liquidOpen = open;
         liquidMenu.classList.toggle("is-open", open);
         liquidTrigger.setAttribute("aria-expanded", open ? "true" : "false");
-        liquidTrigger.setAttribute("aria-label", open ? "Fechar menu de ações rápidas" : "Abrir menu de ações rápidas");
+        liquidTrigger.setAttribute("aria-label", open ? "Fechar menu de ações rápidas" : "Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram");
       }
       liquidTrigger.addEventListener("click", function(){
         setLiquidOpen(!liquidOpen);
@@ -1585,7 +1611,7 @@
       });
       var liquidTicking = false;
       function updateLiquid(){
-        var show = mainCta.getBoundingClientRect().bottom < 0;
+        var show = mainCta.getBoundingClientRect().top < 0;
         liquidMenu.classList.toggle("is-visible", show);
         if(!show && liquidOpen){ setLiquidOpen(false); }
       }

@@ -150,12 +150,13 @@
   /* abertura em sequencia: primeiro a logo um pouquinho menor no
      centro da tela escura, depois o fundo aparece e ela sobe
      encolhendo ate parar no topo, no lugar da logozinha, que so
-     aparece nesse instante para a troca nao ser percebida. Com a
-     logo parada no topo, frase, faixa e servicos vem subindo um
-     atras do outro, em sequencia curta e organizada. A frase entra
-     sozinha, sem caixa expandindo atras dela. So transform e
-     opacity, sem mudar o layout, sem travar rolagem nem clique,
-     a camada da logo nao recebe toque */
+     aparece nesse instante para a troca nao ser percebida. Assim
+     que ela comeca a subir, frase, faixa e servicos ja vem subindo
+     junto, quase no mesmo tempo, um atras do outro em sequencia
+     curta e organizada, acompanhando a logo ate ela parar no topo.
+     A frase entra sozinha, sem caixa expandindo atras dela. So
+     transform e opacity, sem mudar o layout, sem travar rolagem
+     nem clique, a camada da logo nao recebe toque */
   .intro{display:none}
   @media(prefers-reduced-motion:no-preference){
     /* distancia do centro da tela ate o centro da logozinha do topo,
@@ -168,9 +169,11 @@
     @supports(height:100dvh){
       .intro{--intro-rise:calc(34px - 50dvh)}
     }
+    /* o fundo escuro sai logo no comeco da subida da logo, para a
+       frase, a faixa e os cards aparecerem subindo junto com ela */
     .intro::before{
       content:"";position:absolute;inset:0;background:var(--bg);
-      animation:intro-bg 650ms ease 850ms both;
+      animation:intro-bg 480ms ease 860ms both;
     }
     .intro img{
       position:relative;width:60px;height:auto;display:block;
@@ -182,18 +185,22 @@
        parar no lugar dela, ai aparece no mesmo instante em que a
        outra some, sem salto porque tamanho e posicao sao os mesmos */
     .brand{animation:brand-land 1ms linear 1650ms backwards}
-    .hero-inner{animation:rise-in 650ms cubic-bezier(.22,1,.36,1) 1680ms backwards}
-    .hero-marquee{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1810ms backwards}
-    .services .sec-head{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1930ms backwards}
-    .services .service{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2030ms backwards}
-    .services .service:nth-child(2){animation-delay:2095ms}
-    .services .service:nth-child(3){animation-delay:2160ms}
-    .services .service:nth-child(4){animation-delay:2225ms}
-    .services .service:nth-child(5){animation-delay:2290ms}
-    .services .service:nth-child(6){animation-delay:2355ms}
-    .services .service:nth-child(n+7){animation-delay:2420ms}
-    .services .work-controls{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2420ms backwards}
-    .services .cta-row{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2500ms backwards}
+    /* a logo comeca a subir perto dos 860ms e para no topo aos
+       1650ms. Frase, faixa, titulo e cards entram nessa mesma
+       janela, um atras do outro, subindo junto com ela e
+       assentando quase junto quando ela para no topo */
+    .hero-inner{animation:rise-in 720ms cubic-bezier(.22,1,.36,1) 880ms backwards}
+    .hero-marquee{animation:rise-in 680ms cubic-bezier(.22,1,.36,1) 950ms backwards}
+    .services .sec-head{animation:rise-in 650ms cubic-bezier(.22,1,.36,1) 1020ms backwards}
+    .services .service{animation:rise-in 650ms cubic-bezier(.22,1,.36,1) 1080ms backwards}
+    .services .service:nth-child(2){animation-delay:1135ms}
+    .services .service:nth-child(3){animation-delay:1190ms}
+    .services .service:nth-child(4){animation-delay:1245ms}
+    .services .service:nth-child(5){animation-delay:1300ms}
+    .services .service:nth-child(6){animation-delay:1355ms}
+    .services .service:nth-child(n+7){animation-delay:1410ms}
+    .services .work-controls{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1330ms backwards}
+    .services .cta-row{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1400ms backwards}
     @keyframes intro-hide{
       0%,99%{visibility:visible}
       100%{visibility:hidden}

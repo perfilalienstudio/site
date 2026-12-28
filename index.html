@@ -170,14 +170,17 @@
   .btn-line:active{border-color:var(--lime);color:var(--lime)}
 
   /* botao de segurar, so o Pedir orcamento abaixo de Servicos:
-     base escura com contorno verde e preenchimento horizontal,
-     da esquerda para a direita, acompanhando a largura da pilula.
-     O texto escuro aparece recortado na mesma medida do verde,
-     entao cada letra troca de cor quando o preenchimento passa
-     por ela. Soltar antes do fim faz o verde voltar, completar
-     abre o WhatsApp, e o toque rapido continua abrindo direto,
-     tudo pelo script. Sem movimento, nada enche e o clique abre
-     como qualquer outro botao */
+     base escura com contorno verde e o verde entrando como um
+     liquidozinho na horizontal, da esquerda para a direita,
+     dentro da mesma pilula. A frente do liquido nao e uma linha
+     reta, sao duas ondinhas sobrepostas correndo em sentidos
+     opostos, com bolhinhas subindo no corpo do liquido. O texto
+     escuro aparece recortado na medida media da frente, entao
+     cada letra troca de cor quando o liquido passa por ela.
+     Soltar antes do fim faz o liquido recuar para a esquerda e
+     cancela, completar abre o WhatsApp, e o toque rapido
+     continua abrindo direto, tudo pelo script. Sem movimento,
+     nada enche e o clique abre como qualquer outro botao */
   .btn-hold{
     --hold-p:0;
     position:relative;isolation:isolate;overflow:hidden;
@@ -186,29 +189,74 @@
     -webkit-touch-callout:none;-webkit-user-drag:none;
   }
   .btn-hold:hover{border-color:var(--lime);color:var(--ink)}
+  /* corpo do liquido: um bloco da largura inteira da pilula que
+     desliza da esquerda conforme o progresso. Os 12px a mais no
+     comeco escondem as ondinhas atras da beirada esquerda, para
+     nada do verde aparecer com o botao parado */
   .hold-fill{
     position:absolute;inset:0;z-index:0;
     background:var(--lime-grad);
-    transform:scaleX(var(--hold-p));transform-origin:left center;
-    transition:transform 280ms cubic-bezier(.22,.61,.36,1);
+    transform:translateX(calc((var(--hold-p) - 1) * 100% - (1 - var(--hold-p)) * 12px));
+    transition:transform 450ms cubic-bezier(.22,.61,.36,1);
     pointer-events:none;
+  }
+  /* ondinhas da frente: faixas verticais com a beirada ondulada,
+     mais altas que a pilula e correndo sem parar, uma subindo e
+     outra descendo, para a frente parecer liquido se mexendo.
+     A de tras e clarinha e translucida, a da frente e o verde
+     cheio, e as duas juntas dao a profundidade do liquido */
+  .hold-wave{
+    position:absolute;top:-60%;height:220%;width:16px;
+    display:block;pointer-events:none;
+    animation:hold-wave-run 720ms linear infinite;
+    will-change:transform;
+  }
+  .hold-wave path{fill:currentColor}
+  .hold-wave-back{
+    left:calc(100% - 3px);color:#e2fb7d;opacity:.55;
+    animation-duration:1150ms;animation-direction:reverse;
+    animation-delay:-420ms;
+  }
+  .hold-wave-front{left:calc(100% - 6px);color:var(--lime)}
+  /* um periodo inteiro da onda a cada volta, sem salto na emenda */
+  @keyframes hold-wave-run{
+    from{transform:translateY(0)}
+    to{transform:translateY(-25%)}
+  }
+  /* bolhinhas subindo dentro do liquido enquanto ele enche */
+  .hold-bubble{
+    position:absolute;left:var(--x);bottom:6px;
+    width:var(--s);height:var(--s);border-radius:var(--radius-pill);
+    background:rgb(255 255 255 / 0.45);
+    opacity:0;pointer-events:none;
+  }
+  .btn-hold.is-holding .hold-bubble{
+    animation:hold-bubble-rise 1.5s ease-in infinite;
+    animation-delay:var(--d,0s);
+  }
+  @keyframes hold-bubble-rise{
+    0%{opacity:0;transform:translateY(0) scale(.7)}
+    25%{opacity:.8}
+    100%{opacity:0;transform:translateY(-40px) scale(1.15)}
   }
   .hold-label{position:relative;z-index:1;pointer-events:none}
   .hold-label-fill{
     position:absolute;inset:0;z-index:2;
     display:flex;align-items:center;justify-content:center;
     padding:15px 30px;text-align:center;color:var(--lime-ink);
-    clip-path:inset(0 calc((1 - var(--hold-p)) * 100%) 0 0);
-    transition:clip-path 280ms cubic-bezier(.22,.61,.36,1);
+    /* recorte na frente media do liquido, contando as ondinhas */
+    clip-path:inset(0 calc((1 - var(--hold-p)) * 100% + (1 - var(--hold-p)) * 12px - 5px) 0 0);
+    transition:clip-path 450ms cubic-bezier(.22,.61,.36,1);
   }
   @media(min-width:560px){.cta-row .hold-label-fill{padding-left:24px;padding-right:24px}}
-  /* enquanto segura, quem manda no verde e o dedo, sem transicao
-     atrasando. A transicao so volta ao soltar, para o verde
+  /* enquanto segura, quem manda no liquido e o dedo, sem transicao
+     atrasando. A transicao so volta ao soltar, para o liquido
      recuar macio quando cancela */
   .btn-hold.is-holding .hold-fill,
   .btn-hold.is-holding .hold-label-fill{transition:none}
   @media(prefers-reduced-motion:reduce){
     .btn-hold .hold-fill,.btn-hold .hold-label-fill{transition:none}
+    .btn-hold .hold-wave,.btn-hold .hold-bubble{animation:none}
   }
 
   /* cabecalho, so a logo centralizada, sem menu, sem arroba e sem linha divisoria */
@@ -1190,7 +1238,7 @@
         </div>
       </div>
       <div class="cta-row" id="mainCta">
-        <a class="btn btn-hold" id="holdCta" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento"><span class="hold-fill" aria-hidden="true"></span><span class="hold-label">Pedir orçamento no WhatsApp</span><span class="hold-label hold-label-fill" aria-hidden="true">Pedir orçamento no WhatsApp</span></a>
+        <a class="btn btn-hold" id="holdCta" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento"><span class="hold-fill" aria-hidden="true"><svg class="hold-wave hold-wave-back" viewBox="0 0 16 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L10 0 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 L0 120 Z"/></svg><svg class="hold-wave hold-wave-front" viewBox="0 0 16 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L10 0 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 L0 120 Z"/></svg><span class="hold-bubble" style="--x:16%;--s:5px;--d:0s"></span><span class="hold-bubble" style="--x:38%;--s:4px;--d:.45s"></span><span class="hold-bubble" style="--x:61%;--s:6px;--d:.2s"></span><span class="hold-bubble" style="--x:82%;--s:4px;--d:.7s"></span></span><span class="hold-label">Pedir orçamento no WhatsApp</span><span class="hold-label hold-label-fill" aria-hidden="true">Pedir orçamento no WhatsApp</span></a>
       </div>
     </div>
   </section>
@@ -1707,9 +1755,10 @@
     });
 
     // Botao de segurar, so o Pedir orcamento abaixo de Servicos,
-    // no espirito do HoldActionButton: segurar enche de verde na
-    // horizontal em cerca de 0,9 segundo, soltar antes cancela e
-    // o verde recua, completar abre o WhatsApp com a mensagem
+    // no espirito do HoldActionButton: segurar enche o liquido
+    // verde na horizontal, da esquerda para a direita, em cerca
+    // de 0,9 segundo, soltar antes cancela e o liquido recua,
+    // completar abre o WhatsApp com a mensagem
     // pronta do proprio link. Toque rapido, ate 0,3 segundo,
     // continua abrindo direto pelo clique normal, para nao
     // perder cliente. Teclado abre direto tambem. Com movimento

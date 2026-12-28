@@ -138,7 +138,7 @@
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:var(--text-base);line-height:var(--leading-body);
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   @media(min-width:860px){body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
   ::selection{background:var(--lime);color:var(--lime-ink)}
@@ -352,9 +352,10 @@
   }
   /* cilindro leve nos servicos: a faixa tem perspectiva e cada card
      gira conforme a distancia do centro dela, como a parede de um
-     cilindro, recuando, apagando, escurecendo e desfocando um
-     pouquinho nas beiradas, mesclado com o fundo mas ainda visivel,
-     para dar para ver que tem outro card do lado para puxar. O card
+     cilindro, recuando, apagando quase ate sumir, escurecendo e
+     desfocando um pouquinho nas beiradas, quase invisivel e
+     mesclado com o fundo, mas ainda dando para notar que tem
+     outro card do lado para puxar. O card
      perto do centro fica nitido, sem filtro, e o desfoque e o
      escurecimento crescem suaves nos vizinhos, acompanhando a rolagem.
      Quem manda nos valores e a rolagem, pelo script, entao o
@@ -551,11 +552,11 @@
     .closing-actions{gap:var(--space-5);margin-top:var(--space-12)}
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
   }
-  /* aviso pequeno no cantinho ao copiar, no celular fica acima da barra fixa,
-     some sozinho e nao recebe toque, para nao atrapalhar o WhatsApp */
+  /* aviso pequeno no cantinho ao copiar, some sozinho e nao
+     recebe toque, para nao atrapalhar quem esta na pagina */
   .copied{
     position:fixed;right:16px;z-index:80;
-    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:max-content;max-width:calc(100vw - 32px);margin:0;
     padding:10px 16px;border-radius:12px;
     background:var(--lime);color:var(--lime-ink);
@@ -717,68 +718,6 @@
     .legal-body{padding-left:22px;padding-right:22px}
   }
 
-  /* botao fixo no celular, aparece so depois de rolar a abertura.
-     Sem barra atras e sem linhazinha separando: o proprio botao e
-     de vidro liquido, verde translucido com desfoque e saturacao
-     atras, brilho na borda de cima e sombra macia, entao o site
-     aparece atraves dele conforme a pagina rola e ele fica mesclado
-     com o fundo. O verde mantem o texto escuro legivel por cima de
-     qualquer parte da pagina. A area em volta do botao nao recebe
-     toque, so o botao clica, e o respiro de baixo respeita a area
-     segura do celular */
-  .dock{
-    position:fixed;left:0;right:0;bottom:0;z-index:70;
-    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:none;border:none;
-    display:flex;gap:10px;align-items:center;
-    transform:translateY(130%);visibility:hidden;pointer-events:none;
-    transition:transform 300ms var(--ease),visibility 0s linear 300ms;
-  }
-  .dock.show{transform:none;visibility:visible;transition:transform 300ms var(--ease)}
-  .dock .btn{
-    flex:1;min-height:56px;padding-left:12px;padding-right:12px;
-    pointer-events:none;
-    color:var(--lime-ink);
-    border-color:rgb(255 255 255 / 0.38);
-    background:
-      linear-gradient(135deg,rgb(255 255 255 / 0.38),rgb(255 255 255 / 0.07) 42%,rgb(255 255 255 / 0) 62%,rgb(0 0 0 / 0.07)),
-      linear-gradient(135deg,rgb(212 247 60 / 0.58),rgb(198 242 33 / 0.51) 55%,rgb(184 230 23 / 0.58));
-    -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.06);
-    backdrop-filter:blur(18px) saturate(180%) brightness(1.06);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.65),
-      inset 0 -1px 0 rgb(255 255 255 / 0.28),
-      inset 1px 0 0 rgb(255 255 255 / 0.22),
-      inset -1px 0 0 rgb(255 255 255 / 0.22),
-      inset 0 0 0 1px rgb(255 255 255 / 0.14),
-      0 14px 34px rgb(0 0 0 / 0.38);
-    text-shadow:0 1px 0 rgb(255 255 255 / 0.28);
-    transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
-  }
-  .dock.show .btn{pointer-events:auto}
-  /* ao passar o mouse ou apertar, o vidro fica um pouquinho mais
-     fechado, sem virar cor solida, e o texto continua escuro */
-  .dock .btn-lime:hover,.dock .btn-lime:active{
-    color:var(--lime-ink);
-    border-color:rgb(255 255 255 / 0.55);
-    background:
-      linear-gradient(135deg,rgb(255 255 255 / 0.5),rgb(255 255 255 / 0.12) 42%,rgb(255 255 255 / 0) 62%,rgb(0 0 0 / 0.05)),
-      linear-gradient(135deg,rgb(222 250 84 / 0.74),rgb(206 246 48 / 0.68) 55%,rgb(192 236 34 / 0.74));
-  }
-  .dock .follow-link{border-bottom:none;padding:10px 6px;white-space:nowrap}
-  @media(min-width:860px){.dock{display:none}}
-  /* sem desfoque atras, ou para quem prefere menos transparencia,
-     o botao volta ao verde fechado para o texto nao perder leitura */
-  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    .dock .btn{background:var(--lime-grad)}
-  }
-  @media(prefers-reduced-transparency:reduce){
-    .dock .btn{
-      background:var(--lime-grad);
-      -webkit-backdrop-filter:none;backdrop-filter:none;
-    }
-  }
-
   /* entrada leve ao rolar: a secao aparece subindo poucos pixels, uma vez so,
      e os cards entram em sequencia curta pelo atraso de cada um.
      Nada fica escondido antes da hora, a animacao comeca um pouco antes
@@ -795,7 +734,7 @@
   }
   @media print{
     .reveal-on [data-reveal]{opacity:1;animation:none}
-    .copied,.dock{display:none}
+    .copied{display:none}
   }
 
   @media(prefers-reduced-motion:reduce){
@@ -804,7 +743,7 @@
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.dock .btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
     .copied{transform:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
     .service{filter:none !important}
@@ -1178,29 +1117,11 @@
 <!-- aviso flutuante da copia, fora das caixas para flutuar na tela -->
 <p class="copied" id="copyFeedback" role="status"></p>
 
-<nav class="dock" id="dock" aria-label="Ações rápidas">
-  <a class="btn btn-lime" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Pedir orçamento no WhatsApp</a>
-</nav>
-
 <script>
   (function(){
     // Webview do iOS so mostra o estado :active (verde ao tocar) com touchstart registrado.
     // Listener passivo e vazio: nao intercepta nem cancela o clique dos links.
     document.addEventListener("touchstart", function(){}, {passive:true});
-
-    // Botão fixo do celular: só entra depois de rolar para fora da abertura.
-    var dock = document.getElementById("dock");
-    var heroCta = document.getElementById("abertura");
-    if(dock && heroCta && "IntersectionObserver" in window){
-      var io = new IntersectionObserver(function(entries){
-        var e = entries[0];
-        var pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
-        dock.classList.toggle("show", pastHero);
-      }, {threshold: 0});
-      io.observe(heroCta);
-    } else if(dock){
-      dock.classList.add("show");
-    }
 
     // Carrosseis de servicos e trabalhos: rolagem nativa com encaixe,
     // pontinhos, setas no computador e arrastar com o mouse sem disparar
@@ -1239,10 +1160,10 @@
       }
       // Cilindro e foco: o card do centro fica de frente e nitido,
       // sem filtro e com opacidade cheia. Os vizinhos giram para
-      // fora, recuam, apagam bem mais, escurecem e desfocam um
-      // pouquinho mais, no maximo 2,8px de desfoque, opacidade
-      // ate 0,55, brilho ate 0,68 e cor ate 0,72, bem mesclados
-      // com o fundo mas sem sumir, ainda dando para notar que tem
+      // fora, recuam, apagam quase ate sumir, escurecem e desfocam
+      // um pouquinho, no maximo 2,8px de desfoque, opacidade ate
+      // 0,30, brilho ate 0,68 e cor ate 0,72, quase invisiveis e
+      // mesclados com o fundo, mas ainda dando para notar que tem
       // outro card do lado para puxar. Tudo cresce suave conforme a
       // distancia do centro, entao ao arrastar o foco passa de um
       // card para o outro sem briga. Card longe da tela fica sem
@@ -1262,7 +1183,7 @@
           var sc = (1 - dist * 0.07).toFixed(3);
           var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
           var dim = blurT * blurT * (3 - 2 * blurT);
-          var op = (1 - dim * 0.45).toFixed(2);
+          var op = (1 - dim * 0.7).toFixed(2);
           var blur = Math.round(dim * 2.8 * 5) / 5;
           var bright = Math.round((1 - dim * 0.32) * 50) / 50;
           var sat = Math.round((1 - dim * 0.28) * 50) / 50;

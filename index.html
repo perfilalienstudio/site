@@ -352,12 +352,12 @@
   }
   /* cilindro leve nos servicos: a faixa tem perspectiva e cada card
      gira conforme a distancia do centro dela, como a parede de um
-     cilindro, recuando, apagando quase ate sumir, escurecendo e
-     desfocando um pouquinho nas beiradas, quase invisivel e
-     mesclado com o fundo, mas ainda dando para notar que tem
-     outro card do lado para puxar. O card
-     perto do centro fica nitido, sem filtro, e o desfoque e o
-     escurecimento crescem suaves nos vizinhos, acompanhando a rolagem.
+     cilindro, recuando nas beiradas. O vizinho fica como previa
+     apagada, visivel o bastante para dar vontade de puxar, sem
+     brigar com o card central nitido: opacidade em torno de 0,45,
+     desfoque leve em torno de 2px, brilho e cor um pouco menores.
+     O card perto do centro fica nitido, sem filtro, e o apagamento
+     cresce suave nos vizinhos, acompanhando a rolagem.
      Quem manda nos valores e a rolagem, pelo script, entao o
      transform e o filtro nao tem transicao, para acompanhar o dedo
      e o mouse sem atraso. O levantar do mouse e o apertar entram
@@ -1160,11 +1160,10 @@
       }
       // Cilindro e foco: o card do centro fica de frente e nitido,
       // sem filtro e com opacidade cheia. Os vizinhos giram para
-      // fora, recuam, apagam quase ate sumir, escurecem e desfocam
-      // um pouquinho, no maximo 2,8px de desfoque, opacidade ate
-      // 0,30, brilho ate 0,68 e cor ate 0,72, quase invisiveis e
-      // mesclados com o fundo, mas ainda dando para notar que tem
-      // outro card do lado para puxar. Tudo cresce suave conforme a
+      // fora, recuam e ficam como previa apagada, sem brigar com
+      // o central: no maximo 2px de desfoque, opacidade ate 0,45,
+      // brilho ate 0,80 e cor ate 0,85, visiveis o bastante para
+      // dar vontade de puxar. Tudo cresce suave conforme a
       // distancia do centro, entao ao arrastar o foco passa de um
       // card para o outro sem briga. Card longe da tela fica sem
       // filtro, para nao pesar no celular, e os valores andam em
@@ -1183,10 +1182,10 @@
           var sc = (1 - dist * 0.07).toFixed(3);
           var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
           var dim = blurT * blurT * (3 - 2 * blurT);
-          var op = (1 - dim * 0.7).toFixed(2);
-          var blur = Math.round(dim * 2.8 * 5) / 5;
-          var bright = Math.round((1 - dim * 0.32) * 50) / 50;
-          var sat = Math.round((1 - dim * 0.28) * 50) / 50;
+          var op = (1 - dim * 0.55).toFixed(2);
+          var blur = Math.round(dim * 2 * 5) / 5;
+          var bright = Math.round((1 - dim * 0.2) * 50) / 50;
+          var sat = Math.round((1 - dim * 0.15) * 50) / 50;
           var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&
             card.offsetLeft < track.scrollLeft + track.clientWidth + 80;
           var filter = "none";

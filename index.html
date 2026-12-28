@@ -144,9 +144,50 @@
   .brand img{width:20px;height:auto;display:block}
 
   /* abertura, so texto centralizado, respiro do topo igual ao das outras secoes no celular */
-  .hero{padding:var(--space-10) 0 20px;text-align:center}
+  .hero{position:relative;isolation:isolate;padding:var(--space-10) 0 20px;text-align:center}
   @media(min-width:860px){.hero{padding:112px 0 24px}}
-  .hero-inner{max-width:860px;margin:0 auto}
+  .hero-inner{position:relative;z-index:1;max-width:860px;margin:0 auto}
+  /* expanding hero reveal discreto: um painel arredondado atras da frase
+     nasce menor no centro, expande ate a largura toda e some no fundo
+     aprovado. So clip-path, transform e opacity, sem mudar o layout,
+     sem cobrir clique e terminando em menos de um segundo.
+     Logo, frase e faixa entram junto, cada um no seu tempo curto */
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;
+    background:var(--panel-grad);
+    box-shadow:inset 0 0 0 1px var(--border-soft);
+  }
+  .hero-marquee{position:relative;z-index:1}
+  @media(prefers-reduced-motion:no-preference){
+    .hero{--hero-expand-x:15%;--hero-expand-y:15%}
+    @media(min-width:860px){.hero{--hero-expand-x:21%;--hero-expand-y:18%}}
+    .hero::before{animation:hero-expand 840ms cubic-bezier(.22,1,.36,1) both}
+    .brand{animation:hero-brand 520ms cubic-bezier(.22,1,.36,1) both}
+    .hero-inner{transform-origin:center;animation:hero-phrase 660ms cubic-bezier(.22,1,.36,1) 80ms both}
+    .hero-marquee{animation:hero-strip 520ms cubic-bezier(.22,1,.36,1) 300ms both}
+    @keyframes hero-expand{
+      0%{opacity:0;clip-path:inset(var(--hero-expand-y) var(--hero-expand-x) round 28px)}
+      18%{opacity:1}
+      72%{opacity:1;clip-path:inset(0 0 round 12px)}
+      100%{opacity:0;clip-path:inset(0 0 round 0)}
+    }
+    @keyframes hero-brand{
+      from{opacity:0;transform:translateY(6px) scale(.92)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes hero-phrase{
+      from{opacity:0;transform:translateY(14px) scale(.965);filter:blur(4px)}
+      to{opacity:1;transform:none;filter:none}
+    }
+    @keyframes hero-strip{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:none}
+    }
+  }
+  @media print{
+    .hero::before{display:none}
+    .brand,.hero-inner,.hero-marquee{opacity:1;animation:none;transform:none;filter:none}
+  }
   /* frase da abertura com as linhas retinhas uma embaixo da outra,
      todas comecando na mesma linhagem, e o bloco centralizado na pagina */
   h1{

@@ -369,9 +369,12 @@
     display:flex;align-items:center;justify-content:space-between;gap:18px;
     margin-top:var(--space-4);min-height:48px;
   }
-  .work-dots{display:flex;align-items:center;gap:2px}
+  /* pontinhos com area de toque maior, ate 44px, encolhendo so na largura
+     quando sao muitos no celular. O pontinho visivel continua o mesmo */
+  .work-dots{display:flex;align-items:center;min-width:0}
   .work-dot{
-    width:26px;height:26px;padding:0;border:none;background:transparent;cursor:pointer;
+    flex:0 1 44px;width:44px;min-width:24px;height:44px;
+    padding:0;border:none;background:transparent;cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;
   }
   .work-dot::before{
@@ -396,8 +399,10 @@
   /* fechamento, com o mesmo respiro da abertura */
   .closing{padding-top:calc(var(--gap-section) + var(--space-8));padding-bottom:calc(var(--gap-section) + var(--space-8))}
   @media(min-width:860px){.closing{padding-top:calc(var(--gap-section) + var(--space-10));padding-bottom:calc(var(--gap-section) + var(--space-10))}}
-  .closing-box{background:var(--panel-grad);border:1px solid var(--border);border-radius:var(--radius-box);padding:48px 30px 44px}
-  @media(min-width:860px){.closing-box{padding:68px 72px 60px}}
+  /* respiro de baixo inclui o espaco que a linha de retorno ocupava,
+     agora que o retorno virou aviso flutuante, sem mudar o tamanho da caixa */
+  .closing-box{background:var(--panel-grad);border:1px solid var(--border);border-radius:var(--radius-box);padding:48px 30px 86px}
+  @media(min-width:860px){.closing-box{padding:68px 72px 102px}}
   .closing-box h2{max-width:16em;line-height:1.18}
   .closing-box p{margin:var(--space-6) 0 0;line-height:1.78;font-size:1.04rem;max-width:34em;color:var(--muted)}
   .closing-box p strong{color:var(--ink);font-weight:600}
@@ -407,7 +412,24 @@
     .closing-actions{gap:var(--space-5);margin-top:var(--space-12)}
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
   }
-  .copied{margin:var(--space-5) 0 0;font-weight:600;color:var(--ink);min-height:1.4em}
+  /* aviso flutuante ao copiar, no celular fica acima da barra fixa,
+     some sozinho e nao recebe toque, para nao atrapalhar o WhatsApp */
+  .copied{
+    position:fixed;left:50%;z-index:80;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:max-content;max-width:min(92vw,460px);margin:0;
+    padding:14px 22px;border-radius:var(--radius-pill);
+    background:var(--lime);color:var(--lime-ink);
+    font-weight:600;line-height:1.4;text-align:center;
+    box-shadow:0 12px 32px rgb(0 0 0 / 0.35);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,10px);
+    transition:opacity 240ms var(--ease),transform 240ms var(--ease),visibility 240ms;
+  }
+  .copied.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  @media(min-width:860px){
+    .copied{bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
   /* troca de icone com desfoque: os dois icones ocupam o mesmo lugar no botao.
      Traco 2.5 acompanha o peso 600 do texto do botao */
   .copy-icons{display:inline-grid;place-items:center;width:20px;height:20px;flex:0 0 auto}
@@ -572,13 +594,33 @@
   .dock .follow-link{border-bottom:none;padding:10px 6px;white-space:nowrap}
   @media(min-width:860px){.dock{display:none}}
 
+  /* entrada leve ao rolar: a secao aparece subindo poucos pixels, uma vez so,
+     e os cards entram em sequencia curta pelo atraso de cada um.
+     Nada fica escondido antes da hora, a animacao comeca um pouco antes
+     de a secao entrar na tela. Sem movimento reduzido apenas */
+  @media(prefers-reduced-motion:no-preference){
+    .reveal-on [data-reveal].in{
+      animation:reveal-rise 550ms cubic-bezier(.22,.61,.36,1) backwards;
+      animation-delay:var(--d,0ms);
+    }
+    @keyframes reveal-rise{
+      from{opacity:0;transform:translateY(14px)}
+      to{opacity:1;transform:none}
+    }
+  }
+  @media print{
+    .reveal-on [data-reveal]{opacity:1;animation:none}
+    .copied{display:none}
+  }
+
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .hero-marquee{-webkit-mask-image:none;mask-image:none;padding:0 22px}
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
+    .copied{transform:translate(-50%,0)}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
   }
 </style>
@@ -827,7 +869,6 @@
           <a class="btn btn-line" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Chamar no WhatsApp</a>
           <a class="btn btn-line" href="https://www.instagram.com/perfilalienstudio/">Chamar na DM</a>
         </div>
-        <p class="copied" id="copyFeedback" role="status"></p>
       </div>
       <div class="social-end">
         <h3>Redes sociais</h3>
@@ -943,6 +984,9 @@
     <p>Para qualquer pedido sobre privacidade, escreva para <a href="mailto:perfilaliencontato@gmail.com">perfilaliencontato@gmail.com</a> ou chame pelo WhatsApp e pela DM do Instagram do @perfilalienstudio.</p>
   </div>
 </dialog>
+
+<!-- aviso flutuante da copia, fora das caixas para flutuar na tela -->
+<p class="copied" id="copyFeedback" role="status"></p>
 
 <nav class="dock" id="dock" aria-label="Ações rápidas">
   <a class="btn btn-lime" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Pedir orçamento no WhatsApp</a>
@@ -1063,6 +1107,41 @@
     setupCarousel("serviceTrack", ".service", "serviceDots", "servicePrev", "serviceNext", "serviço");
     setupCarousel("workTrack", ".work", "workDots", "workPrev", "workNext", "trabalho");
 
+    // Entrada leve ao rolar: quando a secao chega na tela, os itens dela
+    // aparecem em sequencia curta, uma vez so. A abertura fica como esta.
+    // Com movimento reduzido ou sem IntersectionObserver, nada e escondido.
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!reduceMotion && "IntersectionObserver" in window){
+      var revealGroups = [
+        {trigger: "#servicos", items: ".services .sec-head, .services .service, .services .work-controls, .services .cta-row"},
+        {trigger: "#trabalhos", items: ".works .sec-head, .works .work, .works .work-controls, .works .btn"},
+        {trigger: ".closing-box", items: ".closing-box"},
+        {trigger: ".social-end", items: ".social-end"},
+        {trigger: "footer", items: ".foot"}
+      ];
+      document.documentElement.classList.add("reveal-on");
+      var revealIo = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(!entry.isIntersecting){ return; }
+          revealIo.unobserve(entry.target);
+          Array.prototype.forEach.call(entry.target.__revealItems, function(item){
+            item.classList.add("in");
+          });
+        });
+      }, {threshold: 0.08, rootMargin: "0px 0px 18% 0px"});
+      revealGroups.forEach(function(group){
+        var trigger = document.querySelector(group.trigger);
+        if(!trigger){ return; }
+        var items = document.querySelectorAll(group.items);
+        Array.prototype.forEach.call(items, function(item, i){
+          item.setAttribute("data-reveal", "");
+          item.style.setProperty("--d", (Math.min(i, 7) * 55) + "ms");
+        });
+        trigger.__revealItems = items;
+        revealIo.observe(trigger);
+      });
+    }
+
     // Termos de Uso e Politica de Privacidade no rodape.
     Array.prototype.forEach.call(document.querySelectorAll("[data-open-dialog]"), function(btn){
       btn.addEventListener("click", function(){
@@ -1092,9 +1171,22 @@
     var copyBtn = document.getElementById("copyBtn");
     var copyLabel = copyBtn.querySelector(".copy-label");
     var copyTimer = null;
+    var toastTimer = null;
+    // Aviso flutuante com o retorno da copia, some sozinho depois de ler.
+    function showToast(text){
+      feedback.textContent = text;
+      feedback.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function(){
+        feedback.classList.remove("show");
+        window.setTimeout(function(){
+          if(!feedback.classList.contains("show")){ feedback.textContent = ""; }
+        }, 300);
+      }, 3400);
+    }
     copyBtn.addEventListener("click", function(){
       function done(){
-        feedback.textContent = "Mensagem copiada. É só colar na DM e completar os dados.";
+        showToast("Mensagem copiada. É só colar na DM e completar os dados.");
         copyBtn.classList.add("is-copied");
         copyLabel.textContent = "Mensagem copiada";
         window.clearTimeout(copyTimer);
@@ -1113,7 +1205,7 @@
         ta.select();
         try { ta.setSelectionRange(0, message.length); } catch(e){}
         try { document.execCommand("copy"); done(); }
-        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem pronta"; feedback.textContent = "Não consegui copiar aqui. Chame na DM e conte seu negócio, produto, preço e data."; }
+        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem pronta"; showToast("Não consegui copiar aqui. Chame na DM e conte seu negócio, produto, preço e data."); }
         document.body.removeChild(ta);
       }
       if(navigator.clipboard && navigator.clipboard.writeText){

@@ -354,17 +354,17 @@
      gira conforme a distancia do centro dela, como a parede de um
      cilindro, recuando nas beiradas. O vizinho fica como previa,
      visivel o bastante para dar vontade de puxar, sem brigar com
-     o card central nitido: sem opacidade, so desfoque leve em
-     torno de 2px, brilho e cor um pouco menores.
-     O card perto do centro fica nitido, sem filtro, e o desfoque
-     e o escurecimento crescem suave nos vizinhos, acompanhando
+     o card central nitido e vivo: sem opacidade e sem desfoque,
+     so meio apagado, com brilho e cor um pouco menores.
+     O card perto do centro fica nitido, sem filtro, e o
+     escurecimento cresce suave nos vizinhos, acompanhando
      a rolagem.
      Quem manda nos valores e a rolagem, pelo script, entao o
      transform e o filtro nao tem transicao, para acompanhar o dedo
      e o mouse sem atraso. O levantar do mouse e o apertar entram
      como variaveis no mesmo transform, sem brigar com o giro, e
-     passar o mouse, focar ou apertar um vizinho deixa ele nitido.
-     Sem movimento, nada gira nem desfoca */
+     passar o mouse, focar ou apertar um vizinho deixa ele vivo.
+     Sem movimento, nada gira nem escurece */
   @media(prefers-reduced-motion:no-preference){
     .service-track{perspective:900px}
   }
@@ -380,7 +380,7 @@
   }
   @media(min-width:640px){.service{flex-basis:42%}}
   @media(min-width:860px){.service{flex-basis:23.2%}}
-  /* vizinho desfocado e escurecido volta a ficar nitido ao ser escolhido */
+  /* vizinho escurecido volta a ficar vivo ao ser escolhido */
   @media(hover:hover){.service:hover{filter:none}}
   .service:focus-visible,.service:active{filter:none}
   .services .cta-row{margin-top:var(--space-6)}
@@ -556,7 +556,8 @@
      recebe toque, para nao atrapalhar quem esta na pagina */
   .copied{
     position:fixed;right:16px;z-index:80;
-    bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    /* acima do menu liquido centralizado, para um nao tampar o outro */
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     width:max-content;max-width:calc(100vw - 32px);margin:0;
     padding:10px 16px;border-radius:12px;
     background:var(--lime);color:var(--lime-ink);
@@ -568,7 +569,7 @@
   }
   .copied.show{opacity:1;visibility:visible;transform:translateY(0)}
   @media(min-width:860px){
-    .copied{right:24px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .copied{right:24px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
   /* troca de icone com desfoque: os dois icones ocupam o mesmo lugar no botao.
      Traco 2.5 acompanha o peso 600 do texto do botao */
@@ -581,6 +582,155 @@
   .copy-icons .icon-check{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-copy{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-check{opacity:1;filter:none}
+  /* menu de acao liquida, no lugar do botao fixo antigo: uma pilula
+     de vidro escuro centralizada no finalzinho da tela, que so
+     aparece depois de rolar e passar do botao de orcamento abaixo
+     de Servicos, e some ao subir de novo. Ao tocar, a mesma pilula
+     cresce para cima como um bloco so de vidro, sem barrinha
+     separando os itens, com os itens saindo de perto do botao.
+     Vidro escuro translucido com desfoque atras, brilho fino na
+     borda de cima e texto claro legivel sobre qualquer card */
+  .liquid-wrap{
+    position:fixed;left:50%;z-index:70;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-50%,28px) scale(.92);
+    transition:opacity 320ms var(--ease),
+      transform 520ms cubic-bezier(.3,1.3,.4,1),
+      visibility 0s linear 340ms;
+  }
+  .liquid-wrap.is-visible{
+    opacity:1;visibility:visible;pointer-events:auto;
+    transform:translate(-50%,0) scale(1);
+    transition:opacity 320ms var(--ease),
+      transform 520ms cubic-bezier(.3,1.3,.4,1),
+      visibility 0s;
+  }
+  .liquid-panel{
+    position:relative;isolation:isolate;overflow:hidden;
+    width:min(212px,calc(100vw - 32px));
+    padding:6px;border-radius:34px;
+    background:rgb(28 30 27 / 0.58);
+    -webkit-backdrop-filter:blur(20px) saturate(170%);
+    backdrop-filter:blur(20px) saturate(170%);
+    border:1px solid rgb(255 255 255 / 0.16);
+    box-shadow:0 18px 44px rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -1px 0 rgb(255 255 255 / 0.05);
+    transition:width 480ms cubic-bezier(.3,1.25,.4,1),
+      border-radius 480ms cubic-bezier(.3,1.25,.4,1);
+  }
+  /* brilho do vidro, uma luz suave vindo de cima, sem tampar o texto */
+  .liquid-panel::before{
+    content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;
+    background:linear-gradient(180deg,rgb(255 255 255 / 0.10),rgb(255 255 255 / 0.02) 42%,transparent 70%);
+    pointer-events:none;
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .liquid-panel{background:rgb(30 32 28 / 0.94)}
+  }
+  .liquid-wrap.is-open .liquid-panel{
+    width:min(348px,calc(100vw - 28px));
+    border-radius:30px;
+  }
+  /* itens recolhidos dentro da pilula, a altura abre junto com ela */
+  .liquid-items{
+    position:relative;z-index:1;display:grid;grid-template-rows:0fr;
+    opacity:0;visibility:hidden;
+    transition:grid-template-rows 480ms cubic-bezier(.3,1.25,.4,1),
+      opacity 260ms var(--ease),visibility 0s linear 480ms;
+  }
+  .liquid-wrap.is-open .liquid-items{
+    grid-template-rows:1fr;opacity:1;visibility:visible;
+    transition:grid-template-rows 480ms cubic-bezier(.3,1.25,.4,1),
+      opacity 320ms var(--ease) 60ms,visibility 0s;
+  }
+  .liquid-items-inner{
+    overflow:hidden;min-height:0;
+    display:flex;flex-direction:column;gap:2px;padding-bottom:6px;
+  }
+  .liquid-item{
+    display:flex;align-items:center;gap:12px;min-height:54px;
+    padding:8px 14px 8px 9px;border-radius:22px;
+    color:var(--ink);font-weight:600;font-size:var(--text-base);
+    letter-spacing:-.01em;line-height:1.25;text-decoration:none;
+    opacity:0;transform:translateY(14px) scale(.96);filter:blur(4px);
+    transition:opacity 300ms var(--ease),transform 420ms cubic-bezier(.3,1.3,.4,1),
+      filter 300ms var(--ease),background var(--dur-fast) var(--ease);
+  }
+  /* quem esta mais perto do botao sai primeiro, o de cima por ultimo */
+  .liquid-wrap.is-open .liquid-item{
+    opacity:1;transform:none;filter:none;
+    transition-delay:var(--d,0ms),var(--d,0ms),var(--d,0ms),0ms;
+  }
+  .liquid-item:hover,.liquid-item:focus-visible{background:rgb(198 242 33 / 0.13)}
+  .liquid-item:active{background:rgb(198 242 33 / 0.2);transform:scale(.98)}
+  .liquid-item:focus-visible{outline-offset:-2px}
+  .liquid-item-icon{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:var(--radius-pill);
+    background:rgb(255 255 255 / 0.08);color:var(--ink);
+  }
+  .liquid-item-icon svg{
+    width:20px;height:20px;display:block;fill:none;stroke:currentColor;
+    stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  /* a acao principal ganha o verde da marca, as outras ficam no vidro */
+  .liquid-item-main .liquid-item-icon{background:var(--lime-grad);color:var(--lime-ink)}
+  .liquid-item-label{flex:1 1 auto;min-width:0}
+  .liquid-item-arr{
+    flex:0 0 auto;color:var(--muted);font-weight:600;
+    transition:color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
+  }
+  .liquid-item:hover .liquid-item-arr,.liquid-item:focus-visible .liquid-item-arr{
+    color:var(--lime);transform:translate(1px,-1px);
+  }
+  /* botao que abre e fecha, na base da pilula */
+  .liquid-trigger{
+    position:relative;z-index:1;width:100%;min-height:56px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:10px 18px;border:none;border-radius:28px;cursor:pointer;
+    background:transparent;color:var(--ink);
+    font:inherit;font-weight:600;font-size:var(--text-base);letter-spacing:-.01em;
+    transition:background var(--dur-fast) var(--ease);
+  }
+  .liquid-trigger:hover{background:rgb(255 255 255 / 0.07)}
+  .liquid-trigger:active{background:rgb(255 255 255 / 0.1)}
+  .liquid-trigger:focus-visible{outline-offset:-2px}
+  .liquid-plus{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:var(--radius-pill);
+    background:var(--lime-grad);color:var(--lime-ink);
+    transition:transform 420ms cubic-bezier(.3,1.4,.4,1);
+  }
+  .liquid-plus svg{
+    width:16px;height:16px;display:block;fill:none;stroke:currentColor;
+    stroke-width:2.6;stroke-linecap:round;
+  }
+  .liquid-wrap.is-open .liquid-plus{transform:rotate(45deg)}
+  /* o rotulo troca com desfoque, Pedir orcamento vira Fechar */
+  .liquid-trigger-labels{display:inline-grid;place-items:center}
+  .liquid-trigger-labels>span{
+    grid-area:1 / 1;white-space:nowrap;
+    transition:opacity var(--dur) var(--ease),filter var(--dur) var(--ease);
+  }
+  .liquid-trigger-labels .label-close{opacity:0;filter:blur(4px)}
+  .liquid-wrap.is-open .liquid-trigger-labels .label-open{opacity:0;filter:blur(4px)}
+  .liquid-wrap.is-open .liquid-trigger-labels .label-close{opacity:1;filter:none}
+  @media(prefers-reduced-motion:reduce){
+    .liquid-wrap,.liquid-wrap.is-visible{
+      transform:translate(-50%,0);
+      transition:opacity 160ms linear,visibility 0s linear 180ms;
+    }
+    .liquid-wrap.is-visible{transition:opacity 160ms linear,visibility 0s}
+    .liquid-panel,.liquid-items,.liquid-wrap.is-open .liquid-items,
+    .liquid-item,.liquid-wrap.is-open .liquid-item,
+    .liquid-plus,.liquid-trigger-labels>span,.liquid-item-arr{transition:none}
+    .liquid-item{transform:none;filter:none}
+    .liquid-item:active{transform:none}
+  }
+  @media print{.liquid-wrap{display:none}}
+
   /* redes sociais, um espacozinho depois da caixa da primeira ideia,
      rotulo centralizado e os simbolozinhos do Instagram e do Facebook */
   .social-end{
@@ -648,14 +798,15 @@
      fundo um tom mais escuro, separada por linha, termos e direitos reservados */
   .legal-bar{
     border-top:1px solid var(--border);background:var(--legal-bg);
-    padding:var(--space-4) 0 var(--space-6);color:var(--muted);
+    /* respiro extra embaixo para o menu liquido flutuante nao tampar a faixa */
+    padding:var(--space-4) 0 calc(var(--space-6) + 84px);color:var(--muted);
   }
   .legal-bar-inner{
     display:flex;flex-direction:column;align-items:center;text-align:center;
     gap:var(--space-2);
   }
   @media(min-width:860px){
-    .legal-bar{padding:var(--space-3) 0}
+    .legal-bar{padding:var(--space-3) 0 calc(var(--space-3) + 84px)}
     .legal-bar-inner{flex-direction:row;justify-content:space-between;text-align:left;gap:var(--space-6)}
     .legal-bar .f-copy{order:1}
     .legal-bar .f-legal{order:2}
@@ -1117,6 +1268,35 @@
 <!-- aviso flutuante da copia, fora das caixas para flutuar na tela -->
 <p class="copied" id="copyFeedback" role="status"></p>
 
+<!-- menu de acao liquida, aparece ao passar do botao de orcamento de Servicos -->
+<nav class="liquid-wrap" id="liquidMenu" aria-label="Ações rápidas">
+  <div class="liquid-panel">
+    <div class="liquid-items" id="liquidItems">
+      <div class="liquid-items-inner">
+        <a class="liquid-item liquid-item-main" style="--d:110ms" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">
+          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+          <span class="liquid-item-label">Pedir orçamento no WhatsApp</span>
+          <span class="liquid-item-arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="liquid-item" style="--d:55ms" href="https://www.instagram.com/perfilalienstudio/">
+          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
+          <span class="liquid-item-label">Instagram</span>
+          <span class="liquid-item-arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="liquid-item" style="--d:0ms" href="https://www.behance.net/perfilalienstudio" aria-label="Portfólio no Behance">
+          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+          <span class="liquid-item-label">Portfólio</span>
+          <span class="liquid-item-arr" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+    <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu de ações rápidas">
+      <span class="liquid-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="liquid-trigger-labels" aria-hidden="true"><span class="label-open">Pedir orçamento</span><span class="label-close">Fechar</span></span>
+    </button>
+  </div>
+</nav>
+
 <script>
   (function(){
     // Webview do iOS so mostra o estado :active (verde ao tocar) com touchstart registrado.
@@ -1127,9 +1307,9 @@
     // pontinhos, setas no computador e arrastar com o mouse sem disparar
     // o clique. Sem rolagem automatica. O de servicos ganha o cilindro
     // leve: cada card gira conforme a distancia do centro da faixa,
-    // recuando nas beiradas, com o card do centro nitido e os
-    // vizinhos um pouquinho desfocados, sem pesar no celular.
-    // Trabalhos recentes fica como estava, sem giro nem desfoque.
+    // recuando nas beiradas, com o card do centro nitido e vivo e
+    // os vizinhos so meio apagados, sem desfoque.
+    // Trabalhos recentes fica como estava, sem giro nem filtro.
     function setupCarousel(trackId, cardClass, dotsId, prevId, nextId, itemLabel, cylinder){
       var track = document.getElementById(trackId);
       if(!track){ return; }
@@ -1158,18 +1338,17 @@
         i = Math.max(0, Math.min(cards.length - 1, i));
         track.scrollTo({left: targetFor(i), behavior: reduced ? "auto" : "smooth"});
       }
-      // Cilindro e foco: o card do centro fica de frente e nitido,
-      // sem filtro. Os vizinhos giram para fora, recuam e ficam
-      // como previa, sem brigar com o central e sem opacidade:
-      // no maximo 2px de desfoque, brilho ate 0,80 e cor ate
-      // 0,85, visiveis o bastante para dar vontade de puxar.
-      // Tudo cresce suave conforme a
-      // distancia do centro, entao ao arrastar o foco passa de um
-      // card para o outro sem briga. Card longe da tela fica sem
-      // filtro, para nao pesar no celular, e os valores andam em
-      // passinhos pelo mesmo motivo. So mexe nas variaveis quando
-      // o valor muda, e com movimento reduzido nao gira, nao
-      // escurece nem desfoca nada.
+      // Cilindro e foco: o card do centro fica de frente, nitido e
+      // vivo, sem filtro. Os vizinhos giram para fora, recuam e
+      // ficam como previa, sem brigar com o central, sem opacidade
+      // e sem desfoque: so meio apagados, brilho ate 0,80 e cor
+      // ate 0,85, visiveis o bastante para dar vontade de puxar.
+      // Tudo cresce suave conforme a distancia do centro, entao ao
+      // arrastar o foco passa de um card para o outro sem briga.
+      // Card longe da tela fica sem filtro, para nao pesar no
+      // celular, e os valores andam em passinhos pelo mesmo motivo.
+      // So mexe nas variaveis quando o valor muda, e com movimento
+      // reduzido nao gira nem escurece nada.
       function updateCylinder(){
         if(!cylinder || reduced){ return; }
         var center = track.scrollLeft + track.clientWidth / 2;
@@ -1180,17 +1359,15 @@
           var ry = (clamped * 42).toFixed(1) + "deg";
           var tz = Math.round(-dist * dist * 190) + "px";
           var sc = (1 - dist * 0.07).toFixed(3);
-          var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
-          var dim = blurT * blurT * (3 - 2 * blurT);
-          var blur = Math.round(dim * 2 * 5) / 5;
+          var dimT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
+          var dim = dimT * dimT * (3 - 2 * dimT);
           var bright = Math.round((1 - dim * 0.2) * 50) / 50;
           var sat = Math.round((1 - dim * 0.15) * 50) / 50;
           var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&
             card.offsetLeft < track.scrollLeft + track.clientWidth + 80;
           var filter = "none";
-          if(near && (blur >= 0.2 || bright < 1)){
+          if(near && bright < 1){
             filter = "brightness(" + bright.toFixed(2) + ") saturate(" + sat.toFixed(2) + ")";
-            if(blur >= 0.2){ filter = "blur(" + blur.toFixed(1) + "px) " + filter; }
           }
           var key = ry + "|" + tz + "|" + sc + "|" + filter;
           if(card.__cyl === key){ return; }
@@ -1374,6 +1551,56 @@
         navigator.clipboard.writeText(message).then(done, fallback);
       } else { fallback(); }
     });
+
+    // Menu de acao liquida: aparece centralizado embaixo logo depois
+    // de rolar e passar do botao de orcamento abaixo de Servicos, do
+    // mesmo jeito que o botao fixo antigo aparecia, e some ao subir
+    // de novo para o topo. Tocar no botao abre os itens, tocar fora,
+    // apertar Esc ou escolher um item fecha.
+    var liquidMenu = document.getElementById("liquidMenu");
+    var liquidTrigger = document.getElementById("liquidTrigger");
+    var mainCta = document.getElementById("mainCta");
+    if(liquidMenu && liquidTrigger && mainCta){
+      var liquidOpen = false;
+      function setLiquidOpen(open){
+        liquidOpen = open;
+        liquidMenu.classList.toggle("is-open", open);
+        liquidTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+        liquidTrigger.setAttribute("aria-label", open ? "Fechar menu de ações rápidas" : "Abrir menu de ações rápidas");
+      }
+      liquidTrigger.addEventListener("click", function(){
+        setLiquidOpen(!liquidOpen);
+      });
+      Array.prototype.forEach.call(liquidMenu.querySelectorAll(".liquid-item"), function(item){
+        item.addEventListener("click", function(){ setLiquidOpen(false); });
+      });
+      document.addEventListener("pointerdown", function(e){
+        if(liquidOpen && !liquidMenu.contains(e.target)){ setLiquidOpen(false); }
+      });
+      document.addEventListener("keydown", function(e){
+        if(liquidOpen && (e.key === "Escape" || e.key === "Esc")){
+          setLiquidOpen(false);
+          liquidTrigger.focus();
+        }
+      });
+      var liquidTicking = false;
+      function updateLiquid(){
+        var show = mainCta.getBoundingClientRect().bottom < 0;
+        liquidMenu.classList.toggle("is-visible", show);
+        if(!show && liquidOpen){ setLiquidOpen(false); }
+      }
+      function queueLiquid(){
+        if(liquidTicking){ return; }
+        liquidTicking = true;
+        window.requestAnimationFrame(function(){
+          liquidTicking = false;
+          updateLiquid();
+        });
+      }
+      window.addEventListener("scroll", queueLiquid, {passive:true});
+      window.addEventListener("resize", queueLiquid);
+      updateLiquid();
+    }
   })();
 </script>
 </body>

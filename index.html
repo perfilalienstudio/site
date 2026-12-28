@@ -1339,8 +1339,9 @@
     // ao arrastar para o lado os carrosseis de Servicos e de
     // Trabalhos recentes, somente neles, entrando logo no comeco
     // do arrasto, um sonzinho de
-    // abrir no maisinho do menu liquido e em todos os links da
-    // pagina, Servicos e Trabalhos recentes incluidos, e um
+    // abrir no maisinho do menu liquido e nos outros links da
+    // pagina, um de selecionar so ao clicar nos cards linkados
+    // de Servicos e de Trabalhos recentes, somente neles, e um
     // obturador so na caixinha do rodape, no arroba, nos links e
     // no e-mail, diferentes do de sucesso.
     // Volume baixinho, nada trava
@@ -1386,8 +1387,9 @@
       tone(1318.51, 0.07, 0.22, 0.035, "sine");
     }
     // Abrir: um soprinho subindo, diferente do sucesso. Toca no
-    // maisinho ao abrir e em todos os links da pagina, menos os
-    // da caixinha do rodape. Fechar o menu desce pelo mesmo
+    // maisinho ao abrir e nos outros links da pagina, menos os
+    // cards de Servicos e de Trabalhos recentes e os da
+    // caixinha do rodape. Fechar o menu desce pelo mesmo
     // caminho, mais baixinho ainda, sem mudar o maisinho.
     function playOpen(opening){
       var ctx = ensureAudio();
@@ -1405,6 +1407,28 @@
       gain.connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.2);
+    }
+    // Selecionar: um estalinho curto e redondo, subindo rapidinho
+    // e acabando logo, diferente do soprinho de abrir. So toca
+    // ao clicar nos cards linkados de Servicos, Identidade
+    // visual, Social Media, Artes para redes sociais e os outros
+    // servicos, e nos de Trabalhos recentes. Somente nesses.
+    function playSelect(){
+      var ctx = ensureAudio();
+      if(!ctx){ return; }
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(620, t0);
+      osc.frequency.exponentialRampToValueAtTime(1040, t0 + 0.045);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.045, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.12);
     }
     // Ruido curtinho reaproveitado pelo obturador e pelo deslize,
     // criado uma vez so, na primeira vez que um dos dois toca.
@@ -1450,7 +1474,7 @@
     // para o lado Servicos ou Trabalhos recentes, somente
     // neles, e com o audio ja liberado pelo toque do arrasto.
     // A direcao do arrasto manda no sentido da varredura.
-    // Clicar num servico ou num trabalho segue no som de abrir.
+    // Clicar num servico ou num trabalho toca o de selecionar.
     function playSwipe(direction){
       var now = window.performance.now();
       if(now - lastSwipeAt < 450){ return false; }
@@ -1484,14 +1508,14 @@
     }
     // Clique em botao toca o sucesso. O maisinho do menu nao
     // muda, toca o de abrir lendo o estado que o clique acabou
-    // de deixar nele, e todos os links da pagina tocam o de
-    // abrir tambem, porque combinou mais, Servicos, Trabalhos
-    // recentes e os demais. A caixinha do rodape toca o
+    // de deixar nele. So os cards linkados de Servicos e de
+    // Trabalhos recentes tocam o de selecionar, somente eles,
+    // e os outros links continuam no de abrir. A caixinha do rodape toca o
     // obturador no lugar: o arroba, Servicos, Trabalhos,
     // Portfolio, WhatsApp, Instagram, Behance e o e-mail. So
     // esses itens, a faixa legal de baixo continua no sucesso.
     // Clique cancelado, como arrastar o carrossel, nem chega
-    // aqui, entao nao toca o de abrir. No arrasto, quem toca
+    // aqui, entao nao toca o de selecionar. No arrasto, quem toca
     // e o deslize, pelo caminho logo abaixo.
     // Nada e cancelado aqui, a navegacao segue do mesmo jeito,
     // com ou sem som.
@@ -1501,6 +1525,11 @@
       if(target && target.closest &&
           target.closest(".f-brand, .f-links a, .f-mail")){
         playShutter();
+        return;
+      }
+      if(target && target.closest &&
+          target.closest("#serviceTrack .service, #workTrack .work")){
+        playSelect();
         return;
       }
       var el = e.target;
@@ -1525,7 +1554,7 @@
     // porque o som so entra com o dedo ou o mouse arrastando
     // a faixa, e no embalo curtinho logo depois de soltar no
     // toque. Arrastou um tantinho para o lado, toca. Clicou
-    // num card sem arrastar, segue o som de abrir de cima.
+    // num card sem arrastar, toca o de selecionar de cima.
     ["serviceTrack", "workTrack"].forEach(function(trackId){
       var track = document.getElementById(trackId);
       if(!track){ return; }

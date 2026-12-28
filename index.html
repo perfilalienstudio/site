@@ -412,23 +412,23 @@
     .closing-actions{gap:var(--space-5);margin-top:var(--space-12)}
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
   }
-  /* aviso flutuante ao copiar, no celular fica acima da barra fixa,
+  /* aviso pequeno no cantinho ao copiar, no celular fica acima da barra fixa,
      some sozinho e nao recebe toque, para nao atrapalhar o WhatsApp */
   .copied{
-    position:fixed;left:50%;z-index:80;
+    position:fixed;right:16px;z-index:80;
     bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:max-content;max-width:min(92vw,460px);margin:0;
-    padding:14px 22px;border-radius:var(--radius-pill);
+    width:max-content;max-width:calc(100vw - 32px);margin:0;
+    padding:10px 16px;border-radius:12px;
     background:var(--lime);color:var(--lime-ink);
-    font-weight:600;line-height:1.4;text-align:center;
-    box-shadow:0 12px 32px rgb(0 0 0 / 0.35);
+    font-size:.92rem;font-weight:600;line-height:1.35;text-align:center;
+    box-shadow:0 8px 24px rgb(0 0 0 / 0.35);
     opacity:0;visibility:hidden;pointer-events:none;
-    transform:translate(-50%,10px);
+    transform:translateY(8px);
     transition:opacity 240ms var(--ease),transform 240ms var(--ease),visibility 240ms;
   }
-  .copied.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  .copied.show{opacity:1;visibility:visible;transform:translateY(0)}
   @media(min-width:860px){
-    .copied{bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .copied{right:24px;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
   /* troca de icone com desfoque: os dois icones ocupam o mesmo lugar no botao.
      Traco 2.5 acompanha o peso 600 do texto do botao */
@@ -620,7 +620,7 @@
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
     .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
-    .copied{transform:translate(-50%,0)}
+    .copied{transform:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
   }
 </style>
@@ -865,7 +865,7 @@
         <h2 id="ideia-titulo">Receba uma primeira ideia para a sua marca</h2>
         <p>Chame no WhatsApp ou na DM contando <strong>o seu negócio, o produto, o preço e a data</strong> que você quer divulgar. O @perfilalienstudio monta uma primeira ideia para você avaliar, sem compromisso.</p>
         <div class="closing-actions">
-          <button type="button" class="btn btn-light copy-btn" id="copyBtn"><span class="copy-icons" aria-hidden="true"><svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><span class="copy-label">Copiar mensagem pronta</span></button>
+          <button type="button" class="btn btn-light copy-btn" id="copyBtn"><span class="copy-icons" aria-hidden="true"><svg class="icon-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><span class="copy-label">Copiar mensagem</span></button>
           <a class="btn btn-line" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Chamar no WhatsApp</a>
           <a class="btn btn-line" href="https://www.instagram.com/perfilalienstudio/">Chamar na DM</a>
         </div>
@@ -1186,13 +1186,13 @@
     }
     copyBtn.addEventListener("click", function(){
       function done(){
-        showToast("Mensagem copiada. É só colar na DM e completar os dados.");
+        showToast("Mensagem copiada");
         copyBtn.classList.add("is-copied");
         copyLabel.textContent = "Mensagem copiada";
         window.clearTimeout(copyTimer);
         copyTimer = window.setTimeout(function(){
           copyBtn.classList.remove("is-copied");
-          copyLabel.textContent = "Copiar mensagem pronta";
+          copyLabel.textContent = "Copiar mensagem";
         }, 2600);
       }
       function fallback(){
@@ -1205,7 +1205,7 @@
         ta.select();
         try { ta.setSelectionRange(0, message.length); } catch(e){}
         try { document.execCommand("copy"); done(); }
-        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem pronta"; showToast("Não consegui copiar aqui. Chame na DM e conte seu negócio, produto, preço e data."); }
+        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem"; showToast("Não consegui copiar"); }
         document.body.removeChild(ta);
       }
       if(navigator.clipboard && navigator.clipboard.writeText){

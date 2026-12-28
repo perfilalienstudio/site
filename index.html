@@ -147,98 +147,84 @@
   .hero{position:relative;isolation:isolate;padding:var(--space-10) 0 20px;text-align:center}
   @media(min-width:860px){.hero{padding:112px 0 24px}}
   .hero-inner{position:relative;z-index:1;max-width:860px;margin:0 auto}
-  /* expanding hero reveal em cerca de 3 segundos, fiel a referencia:
-     primeiro a tela escura so com a logo centralizada, depois a logo
-     se expande e some enquanto um bloco
-     arredondado bem menor nasce atras da frase, com a frase dentro,
-     e expande suave ate ocupar a largura toda, revelando a abertura
-     completa com a faixa, e por fim some no fundo aprovado.
-     So transform, opacity e filter, sem mudar o layout, sem travar
-     rolagem nem clique, a camada da logo nao recebe toque */
+  /* abertura em sequencia: primeiro a logo um pouquinho menor no
+     centro da tela escura, depois o fundo aparece e ela sobe
+     encolhendo ate parar no topo, no lugar da logozinha, que so
+     aparece nesse instante para a troca nao ser percebida. Com a
+     logo parada no topo, frase, faixa e servicos vem subindo um
+     atras do outro, em sequencia curta e organizada. A frase entra
+     sozinha, sem caixa expandindo atras dela. So transform e
+     opacity, sem mudar o layout, sem travar rolagem nem clique,
+     a camada da logo nao recebe toque */
   .intro{display:none}
-  .hero::before{
-    content:"";position:absolute;z-index:0;pointer-events:none;opacity:0;
-    /* bloco centrado na frase: sobe o quanto a frase esta acima do
-       centro da abertura, para expandir em volta dela sem desalinhar */
-    inset:calc(var(--panel-shift,0px) * -1) 0 var(--panel-shift,0px);
-    background:linear-gradient(160deg,var(--elevated),var(--panel-2) 70%);
-    box-shadow:inset 0 0 0 1px rgb(198 242 33 / 0.30),0 30px 70px rgb(0 0 0 / 0.50);
-  }
-  .hero-marquee{position:relative;z-index:1}
   @media(prefers-reduced-motion:no-preference){
-    .hero{
-      --panel-from-x:.46;--panel-from-y:.62;--panel-shift:36px;--phrase-from:.50;
-    }
-    @media(min-width:860px){
-      .hero{--panel-from-x:.30;--panel-from-y:.52;--panel-shift:0px;--phrase-from:.46}
-    }
-    /* tela inicial escura so com a logo no centro, sem receber toque */
+    /* distancia do centro da tela ate o centro da logozinha do topo,
+       que fica a 34px do inicio da pagina */
     .intro{
+      --intro-rise:calc(34px - 50vh);
       display:grid;place-items:center;position:fixed;inset:0;z-index:90;
-      pointer-events:none;animation:intro-hide 3s linear both;
+      pointer-events:none;animation:intro-hide 1800ms linear both;
+    }
+    @supports(height:100dvh){
+      .intro{--intro-rise:calc(34px - 50dvh)}
     }
     .intro::before{
       content:"";position:absolute;inset:0;background:var(--bg);
-      animation:intro-bg 3s ease both;
+      animation:intro-bg 650ms ease 850ms both;
     }
     .intro img{
-      position:relative;width:72px;height:auto;display:block;
+      position:relative;width:60px;height:auto;display:block;
       will-change:transform,opacity;
-      animation:intro-logo 3s cubic-bezier(.65,0,.25,1) both;
+      animation:intro-logo 1650ms cubic-bezier(.65,0,.25,1) both,
+        intro-logo-out 1ms linear 1650ms forwards;
     }
-    .hero::before{
-      transform-origin:center;will-change:transform,opacity;
-      animation:hero-expand 1900ms cubic-bezier(.76,0,.24,1) 1080ms both;
-    }
-    .brand{animation:hero-brand 480ms cubic-bezier(.22,1,.36,1) 1120ms both}
-    .hero-inner{
-      transform-origin:center;will-change:transform,opacity;
-      animation:hero-phrase 1900ms cubic-bezier(.76,0,.24,1) 1080ms both;
-    }
-    .hero-marquee{animation:hero-strip 620ms cubic-bezier(.22,1,.36,1) 2320ms both}
+    /* a logozinha do topo fica escondida ate a logo de introducao
+       parar no lugar dela, ai aparece no mesmo instante em que a
+       outra some, sem salto porque tamanho e posicao sao os mesmos */
+    .brand{animation:brand-land 1ms linear 1650ms backwards}
+    .hero-inner{animation:rise-in 650ms cubic-bezier(.22,1,.36,1) 1680ms backwards}
+    .hero-marquee{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1810ms backwards}
+    .services .sec-head{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 1930ms backwards}
+    .services .service{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2030ms backwards}
+    .services .service:nth-child(2){animation-delay:2095ms}
+    .services .service:nth-child(3){animation-delay:2160ms}
+    .services .service:nth-child(4){animation-delay:2225ms}
+    .services .service:nth-child(5){animation-delay:2290ms}
+    .services .service:nth-child(6){animation-delay:2355ms}
+    .services .service:nth-child(n+7){animation-delay:2420ms}
+    .services .work-controls{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2420ms backwards}
+    .services .cta-row{animation:rise-in 600ms cubic-bezier(.22,1,.36,1) 2500ms backwards}
     @keyframes intro-hide{
       0%,99%{visibility:visible}
       100%{visibility:hidden}
     }
     @keyframes intro-bg{
-      0%,38%{opacity:1}
-      58%,100%{opacity:0}
+      from{opacity:1}
+      to{opacity:0}
     }
-    /* logo apresenta, segura no centro, depois se expande e some
-       enquanto o bloco da abertura comeca a crescer */
+    /* logo apresenta no centro, segura um instante e sobe encolhendo
+       ate o tamanho da logozinha do topo, 20px, um terco dos 60px */
     @keyframes intro-logo{
-      0%{opacity:0;transform:translateY(10px) scale(.88)}
-      16%,38%{opacity:1;transform:none}
-      58%,100%{opacity:0;transform:scale(1.85)}
+      0%{opacity:0;transform:translateY(10px) scale(.92)}
+      24%,52%{opacity:1;transform:none}
+      100%{opacity:1;transform:translateY(var(--intro-rise)) scale(.3333)}
     }
-    /* bloco arredondado bem menor no centro da frase, expande ate a
-       largura toda e some no fundo aprovado */
-    @keyframes hero-expand{
-      0%{opacity:0;transform:scale(var(--panel-from-x),var(--panel-from-y));border-radius:36px}
-      7%,16%{opacity:1;transform:scale(var(--panel-from-x),var(--panel-from-y));border-radius:36px}
-      74%{opacity:1;transform:scale(1,1);border-radius:28px}
-      100%{opacity:0;transform:scale(1,1);border-radius:0}
+    @keyframes intro-logo-out{
+      to{opacity:0}
     }
-    @keyframes hero-brand{
-      from{opacity:0;transform:translateY(-4px) scale(.9)}
-      to{opacity:1;transform:none}
+    @keyframes brand-land{
+      from{opacity:0;pointer-events:none}
+      to{opacity:1}
     }
-    /* frase nasce pequena dentro do bloco, segura no mesmo tempo dele
-       e cresce junto, na mesma curva, para nunca vazar pelas bordas */
-    @keyframes hero-phrase{
-      0%{opacity:0;transform:scale(var(--phrase-from));filter:blur(5px)}
-      16%{opacity:1;transform:scale(var(--phrase-from));filter:blur(0)}
-      74%,100%{opacity:1;transform:scale(1);filter:none}
-    }
-    @keyframes hero-strip{
-      from{opacity:0;transform:translateY(12px)}
+    @keyframes rise-in{
+      from{opacity:0;transform:translateY(18px);pointer-events:none}
       to{opacity:1;transform:none}
     }
   }
   @media print{
     .intro{display:none}
-    .hero::before{display:none}
-    .brand,.hero-inner,.hero-marquee{opacity:1;animation:none;transform:none;filter:none}
+    .brand,.hero-inner,.hero-marquee,.services .sec-head,.services .service,
+    .services .work-controls,.services .cta-row{opacity:1;animation:none;transform:none}
   }
   /* frase da abertura com as linhas retinhas uma embaixo da outra,
      todas comecando na mesma linhagem, e o bloco centralizado na pagina */
@@ -1205,12 +1191,12 @@
     setupCarousel("workTrack", ".work", "workDots", "workPrev", "workNext", "trabalho");
 
     // Entrada leve ao rolar: quando a secao chega na tela, os itens dela
-    // aparecem em sequencia curta, uma vez so. A abertura fica como esta.
+    // aparecem em sequencia curta, uma vez so. A abertura e os servicos
+    // ja entram na sequencia da logo, entao ficam fora daqui.
     // Com movimento reduzido ou sem IntersectionObserver, nada e escondido.
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reduceMotion && "IntersectionObserver" in window){
       var revealGroups = [
-        {trigger: "#servicos", items: ".services .sec-head, .services .service, .services .work-controls, .services .cta-row"},
         {trigger: "#trabalhos", items: ".works .sec-head, .works .work, .works .work-controls, .works .btn"},
         {trigger: ".closing-box", items: ".closing-box"},
         {trigger: ".social-end", items: ".social-end"},

@@ -169,96 +169,6 @@
   .btn-line:hover{border-color:var(--ink)}
   .btn-line:active{border-color:var(--lime);color:var(--lime)}
 
-  /* botao de segurar, so o Pedir orcamento abaixo de Servicos:
-     base escura com contorno verde e o verde entrando como um
-     liquidozinho na horizontal, da esquerda para a direita,
-     dentro da mesma pilula. A frente do liquido nao e uma linha
-     reta, sao duas ondinhas sobrepostas correndo em sentidos
-     opostos, com bolhinhas subindo no corpo do liquido. O texto
-     escuro aparece recortado na medida media da frente, entao
-     cada letra troca de cor quando o liquido passa por ela.
-     Soltar antes do fim faz o liquido recuar para a esquerda e
-     cancela, completar abre o WhatsApp, e o toque rapido
-     continua abrindo direto, tudo pelo script. Sem movimento,
-     nada enche e o clique abre como qualquer outro botao */
-  .btn-hold{
-    --hold-p:0;
-    position:relative;isolation:isolate;overflow:hidden;
-    background:var(--panel-2);border-color:var(--lime);color:var(--ink);
-    user-select:none;-webkit-user-select:none;
-    -webkit-touch-callout:none;-webkit-user-drag:none;
-  }
-  .btn-hold:hover{border-color:var(--lime);color:var(--ink)}
-  /* corpo do liquido: um bloco da largura inteira da pilula que
-     desliza da esquerda conforme o progresso. Os 12px a mais no
-     comeco escondem as ondinhas atras da beirada esquerda, para
-     nada do verde aparecer com o botao parado */
-  .hold-fill{
-    position:absolute;inset:0;z-index:0;
-    background:var(--lime-grad);
-    transform:translateX(calc((var(--hold-p) - 1) * 100% - (1 - var(--hold-p)) * 12px));
-    transition:transform 450ms cubic-bezier(.22,.61,.36,1);
-    pointer-events:none;
-  }
-  /* ondinhas da frente: faixas verticais com a beirada ondulada,
-     mais altas que a pilula e correndo sem parar, uma subindo e
-     outra descendo, para a frente parecer liquido se mexendo.
-     A de tras e clarinha e translucida, a da frente e o verde
-     cheio, e as duas juntas dao a profundidade do liquido */
-  .hold-wave{
-    position:absolute;top:-60%;height:220%;width:16px;
-    display:block;pointer-events:none;
-    animation:hold-wave-run 720ms linear infinite;
-    will-change:transform;
-  }
-  .hold-wave path{fill:currentColor}
-  .hold-wave-back{
-    left:calc(100% - 3px);color:#e2fb7d;opacity:.55;
-    animation-duration:1150ms;animation-direction:reverse;
-    animation-delay:-420ms;
-  }
-  .hold-wave-front{left:calc(100% - 6px);color:var(--lime)}
-  /* um periodo inteiro da onda a cada volta, sem salto na emenda */
-  @keyframes hold-wave-run{
-    from{transform:translateY(0)}
-    to{transform:translateY(-25%)}
-  }
-  /* bolhinhas subindo dentro do liquido enquanto ele enche */
-  .hold-bubble{
-    position:absolute;left:var(--x);bottom:6px;
-    width:var(--s);height:var(--s);border-radius:var(--radius-pill);
-    background:rgb(255 255 255 / 0.45);
-    opacity:0;pointer-events:none;
-  }
-  .btn-hold.is-holding .hold-bubble{
-    animation:hold-bubble-rise 1.5s ease-in infinite;
-    animation-delay:var(--d,0s);
-  }
-  @keyframes hold-bubble-rise{
-    0%{opacity:0;transform:translateY(0) scale(.7)}
-    25%{opacity:.8}
-    100%{opacity:0;transform:translateY(-40px) scale(1.15)}
-  }
-  .hold-label{position:relative;z-index:1;pointer-events:none}
-  .hold-label-fill{
-    position:absolute;inset:0;z-index:2;
-    display:flex;align-items:center;justify-content:center;
-    padding:15px 30px;text-align:center;color:var(--lime-ink);
-    /* recorte na frente media do liquido, contando as ondinhas */
-    clip-path:inset(0 calc((1 - var(--hold-p)) * 100% + (1 - var(--hold-p)) * 12px - 5px) 0 0);
-    transition:clip-path 450ms cubic-bezier(.22,.61,.36,1);
-  }
-  @media(min-width:560px){.cta-row .hold-label-fill{padding-left:24px;padding-right:24px}}
-  /* enquanto segura, quem manda no liquido e o dedo, sem transicao
-     atrasando. A transicao so volta ao soltar, para o liquido
-     recuar macio quando cancela */
-  .btn-hold.is-holding .hold-fill,
-  .btn-hold.is-holding .hold-label-fill{transition:none}
-  @media(prefers-reduced-motion:reduce){
-    .btn-hold .hold-fill,.btn-hold .hold-label-fill{transition:none}
-    .btn-hold .hold-wave,.btn-hold .hold-bubble{animation:none}
-  }
-
   /* cabecalho, so a logo centralizada, sem menu, sem arroba e sem linha divisoria */
   .topbar{display:flex;align-items:center;justify-content:center;min-height:68px}
   .brand{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;padding:8px 12px}
@@ -312,7 +222,7 @@
     .brand img{animation:brand-land 1ms linear 1700ms backwards}
     /* a logo comeca a subir perto dos 580ms. A frase comeca um
        instante antes, ainda com a logo no centro, e faixa, titulo,
-       cards, pontinhos e botao entram logo atras, cada um de um
+       cards e pontinhos entram logo atras, cada um de um
        pouco mais baixo. As duracoes diminuem na mesma medida do
        atraso, entao todos assentam juntos com a logo, aos 1700ms */
     .hero-inner{--rise:64px;animation:rise-in 1160ms var(--ease-intro) 540ms backwards}
@@ -320,7 +230,6 @@
     .services .sec-head{--rise:88px;animation:rise-in 1060ms var(--ease-intro) 640ms backwards}
     .services .service-track{--rise:100px;animation:rise-in 1010ms var(--ease-intro) 690ms backwards}
     .services .work-controls{--rise:88px;animation:rise-in 960ms var(--ease-intro) 740ms backwards}
-    .services .cta-row{--rise:88px;animation:rise-in 910ms var(--ease-intro) 790ms backwards}
     @keyframes intro-hide{
       0%,99%{visibility:visible}
       100%{visibility:hidden}
@@ -350,7 +259,7 @@
   @media print{
     .intro{display:none}
     .brand img,.hero-inner,.hero-cascade,.services .sec-head,.services .service-track,
-    .services .work-controls,.services .cta-row{opacity:1;animation:none;transform:none}
+    .services .work-controls{opacity:1;animation:none;transform:none}
     .services .service{opacity:1;transform:none;filter:none}
     .cascade-stage{display:none}
     .cascade-static{display:block}
@@ -416,9 +325,6 @@
     color:var(--muted);font-size:.98rem;line-height:1.7;
   }
   .cascade-static .dot{color:var(--lime);font-weight:700}
-  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:var(--space-8)}
-  .cta-row .btn{flex:1 1 100%}
-  @media(min-width:560px){.cta-row .btn{flex:0 1 auto;min-width:218px;padding-left:24px;padding-right:24px}}
   .follow-link{
     display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:10px 2px;
     font-weight:600;font-size:var(--text-base);text-decoration:none;color:var(--ink);
@@ -497,7 +403,6 @@
   /* vizinho escurecido volta a ficar vivo ao ser escolhido */
   @media(hover:hover){.service:hover{filter:none}}
   .service:focus-visible,.service:active{filter:none}
-  .services .cta-row{margin-top:var(--space-6)}
   .service-img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
     border-radius:var(--radius-flush) var(--radius-flush) 0 0;
@@ -532,7 +437,7 @@
   .service:active .service-cap{background:var(--panel-2)}
   .service:active .s-arr{opacity:1;transform:none;filter:none}
 
-  /* ultimo card dos servicos, verde igual ao botao Pedir orcamento, sem imagem,
+  /* ultimo card dos servicos, verde da marca, sem imagem,
      bloco de texto centralizado no card, texto retinho alinhado a esquerda dentro dele */
   .service-ask{
     align-items:center;justify-content:center;text-align:left;
@@ -653,8 +558,8 @@
   /* fechamento, com o mesmo respiro da abertura */
   .closing{padding-top:calc(var(--gap-section) + var(--space-8));padding-bottom:calc(var(--gap-section) + var(--space-8))}
   @media(min-width:860px){.closing{padding-top:calc(var(--gap-section) + var(--space-10));padding-bottom:calc(var(--gap-section) + var(--space-10))}}
-  /* respiro de baixo inclui o espaco que a linha de retorno ocupava,
-     agora que o retorno virou aviso flutuante, sem mudar o tamanho da caixa */
+  /* respiro de baixo mantido como estava, sem mudar o tamanho da caixa.
+     O retorno da copia fica no proprio botao Copiar mensagem */
   .closing-box{background:var(--panel-grad);border:1px solid var(--border);border-radius:var(--radius-box);padding:48px 30px 86px}
   @media(min-width:860px){.closing-box{padding:68px 72px 102px}}
   .closing-box h2{max-width:16em;line-height:1.18}
@@ -665,25 +570,6 @@
   @media(min-width:860px){
     .closing-actions{gap:var(--space-5);margin-top:var(--space-12)}
     .closing-actions .btn{flex:1 1 0;min-width:0;padding-left:20px;padding-right:20px}
-  }
-  /* aviso pequeno no cantinho ao copiar, some sozinho e nao
-     recebe toque, para nao atrapalhar quem esta na pagina */
-  .copied{
-    position:fixed;right:16px;z-index:80;
-    /* acima do menu liquido centralizado, para um nao tampar o outro */
-    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:max-content;max-width:calc(100vw - 32px);margin:0;
-    padding:10px 16px;border-radius:12px;
-    background:var(--lime);color:var(--lime-ink);
-    font-size:.92rem;font-weight:600;line-height:1.35;text-align:center;
-    box-shadow:0 8px 24px rgb(0 0 0 / 0.35);
-    opacity:0;visibility:hidden;pointer-events:none;
-    transform:translateY(8px);
-    transition:opacity 240ms var(--ease),transform 240ms var(--ease),visibility 240ms;
-  }
-  .copied.show{opacity:1;visibility:visible;transform:translateY(0)}
-  @media(min-width:860px){
-    .copied{right:24px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
   /* troca de icone com desfoque: os dois icones ocupam o mesmo lugar no botao.
      Traco 2.5 acompanha o peso 600 do texto do botao */
@@ -700,9 +586,10 @@
      so um maisinho, um circulo verde com o simbolo de mais bem no
      centro, no mesmo tamanho dos circulozinhos dos itens, dentro
      do vidro escuro centralizado no finalzinho da tela.
-     So aparece ao rolar e passar do botao de orcamento abaixo de
-     Servicos, descolando de baixo parecido com o botao fixo antigo,
-     e some ao subir de novo. Ao tocar no maisinho, ele cresce para
+     So aparece ao rolar e passar do fim de Servicos, logo
+     depois dos pontinhos, um pouquinho acima de onde ficava o
+     botao de orcamento, descolando de baixo parecido com o
+     botao fixo antigo, e some ao subir de novo. Ao tocar no maisinho, ele cresce para
      cima como um bloco so de vidro, sem barrinha separando os
      itens, e abrem Orcamento no WhatsApp e Meu portfolio, os
      dois no mesmo padrao circular alinhado. Vidro
@@ -1069,7 +956,6 @@
     .reveal-on [data-reveal]{
       opacity:1;transform:none;filter:none;animation:none;pointer-events:auto;
     }
-    .copied{display:none}
   }
 
   @media(prefers-reduced-motion:reduce){
@@ -1080,8 +966,7 @@
     }
     .cascade-stage{display:none}
     .cascade-static{display:block}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
-    .copied{transform:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg{transition:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
     .service{filter:none !important}
   }
@@ -1236,9 +1121,6 @@
           <button type="button" class="work-arrow" id="servicePrev" aria-label="Serviço anterior">←</button>
           <button type="button" class="work-arrow" id="serviceNext" aria-label="Próximo serviço">→</button>
         </div>
-      </div>
-      <div class="cta-row" id="mainCta">
-        <a class="btn btn-hold" id="holdCta" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento"><span class="hold-fill" aria-hidden="true"><svg class="hold-wave hold-wave-back" viewBox="0 0 16 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L10 0 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 L0 120 Z"/></svg><svg class="hold-wave hold-wave-front" viewBox="0 0 16 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L10 0 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 c4 5 4 10 0 15 c-4 5 -4 10 0 15 L0 120 Z"/></svg><span class="hold-bubble" style="--x:16%;--s:5px;--d:0s"></span><span class="hold-bubble" style="--x:38%;--s:4px;--d:.45s"></span><span class="hold-bubble" style="--x:61%;--s:6px;--d:.2s"></span><span class="hold-bubble" style="--x:82%;--s:4px;--d:.7s"></span></span><span class="hold-label">Pedir orçamento no WhatsApp</span><span class="hold-label hold-label-fill" aria-hidden="true">Pedir orçamento no WhatsApp</span></a>
       </div>
     </div>
   </section>
@@ -1417,10 +1299,7 @@
   </div>
 </dialog>
 
-<!-- aviso flutuante da copia, fora das caixas para flutuar na tela -->
-<p class="copied" id="copyFeedback" role="status"></p>
-
-<!-- menu de acao liquida, aparece ao passar do botao de orcamento de Servicos -->
+<!-- menu de acao liquida, aparece ao passar do fim de Servicos, logo depois dos pontinhos -->
 <nav class="liquid-wrap" id="liquidMenu" aria-label="Ações rápidas">
   <div class="liquid-panel">
     <div class="liquid-items" id="liquidItems">
@@ -1603,8 +1482,8 @@
     // toca o obturador no lugar: o arroba, Servicos, Trabalhos,
     // Portfolio, WhatsApp, Instagram, Behance e o e-mail. So
     // esses itens, a faixa legal de baixo continua no sucesso.
-    // Clique cancelado, como arrastar o carrossel ou soltar o
-    // segurar antes do fim, nem chega aqui, entao nao toca nada.
+    // Clique cancelado, como arrastar o carrossel, nem chega
+    // aqui, entao nao toca nada.
     // Nada e cancelado aqui, a navegacao segue do mesmo jeito,
     // com ou sem som.
     document.addEventListener("click", function(e){
@@ -1925,7 +1804,6 @@
     });
 
     // Mensagem pronta para colar na DM, com os dados que filtram quem e serio.
-    var feedback = document.getElementById("copyFeedback");
     var message =
       "Oi, @perfilalienstudio! Tudo bem?\n" +
       "Quero pedir um orçamento e receber uma primeira ideia para a minha marca.\n" +
@@ -1936,22 +1814,8 @@
     var copyBtn = document.getElementById("copyBtn");
     var copyLabel = copyBtn.querySelector(".copy-label");
     var copyTimer = null;
-    var toastTimer = null;
-    // Aviso flutuante com o retorno da copia, some sozinho depois de ler.
-    function showToast(text){
-      feedback.textContent = text;
-      feedback.classList.add("show");
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(function(){
-        feedback.classList.remove("show");
-        window.setTimeout(function(){
-          if(!feedback.classList.contains("show")){ feedback.textContent = ""; }
-        }, 300);
-      }, 3400);
-    }
     copyBtn.addEventListener("click", function(){
       function done(){
-        showToast("Mensagem copiada");
         copyBtn.classList.add("is-copied");
         copyLabel.textContent = "Mensagem copiada";
         window.clearTimeout(copyTimer);
@@ -1970,7 +1834,14 @@
         ta.select();
         try { ta.setSelectionRange(0, message.length); } catch(e){}
         try { document.execCommand("copy"); done(); }
-        catch(e){ copyBtn.classList.remove("is-copied"); copyLabel.textContent = "Copiar mensagem"; showToast("Não consegui copiar"); }
+        catch(e){
+          copyBtn.classList.remove("is-copied");
+          copyLabel.textContent = "Não consegui copiar";
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(function(){
+            copyLabel.textContent = "Copiar mensagem";
+          }, 2600);
+        }
         document.body.removeChild(ta);
       }
       if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1978,133 +1849,17 @@
       } else { fallback(); }
     });
 
-    // Botao de segurar, so o Pedir orcamento abaixo de Servicos,
-    // no espirito do HoldActionButton: segurar enche o liquido
-    // verde na horizontal, da esquerda para a direita, em cerca
-    // de 0,9 segundo, soltar antes cancela e o liquido recua,
-    // completar abre o WhatsApp com a mensagem
-    // pronta do proprio link. Toque rapido, ate 0,3 segundo,
-    // continua abrindo direto pelo clique normal, para nao
-    // perder cliente. Teclado abre direto tambem. Com movimento
-    // reduzido, nada enche e o botao funciona como um link comum.
-    (function(){
-      var holdBtn = document.getElementById("holdCta");
-      if(!holdBtn){ return; }
-      var HOLD_MS = 900;
-      var TAP_MS = 300;
-      var raf = null;
-      var start = 0;
-      var pointerId = null;
-      var completed = false;
-      var suppressClick = false;
-      var suppressTimer = null;
-      function reduced(){
-        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      }
-      function setProgress(p){
-        holdBtn.style.setProperty("--hold-p", p.toFixed(4));
-      }
-      function stopRaf(){
-        if(raf !== null){ window.cancelAnimationFrame(raf); raf = null; }
-      }
-      function clearSuppressSoon(){
-        window.clearTimeout(suppressTimer);
-        suppressTimer = window.setTimeout(function(){ suppressClick = false; }, 450);
-      }
-      function complete(){
-        completed = true;
-        suppressClick = true;
-        // completar o segurar confirma como um clique, entao
-        // toca o mesmo som de sucesso dos links
-        playSuccess();
-        stopRaf();
-        holdBtn.classList.remove("is-holding");
-        setProgress(1);
-        var opened = window.open(holdBtn.href, "_blank");
-        if(!opened){ window.location.assign(holdBtn.href); }
-        // a pagina continua atras da nova aba, entao o verde
-        // esvazia depois de um instante, pronto para outro toque
-        window.setTimeout(function(){
-          completed = false;
-          setProgress(0);
-        }, 700);
-      }
-      function tick(now){
-        var p = Math.min(1, (now - start) / HOLD_MS);
-        setProgress(p);
-        if(p >= 1){ complete(); return; }
-        raf = window.requestAnimationFrame(tick);
-      }
-      function cancelHold(){
-        stopRaf();
-        pointerId = null;
-        holdBtn.classList.remove("is-holding");
-        if(!completed){ setProgress(0); }
-      }
-      holdBtn.addEventListener("pointerdown", function(e){
-        if(reduced()){ return; }
-        if(e.button !== undefined && e.button !== 0){ return; }
-        if(pointerId !== null){ return; }
-        window.clearTimeout(suppressTimer);
-        completed = false;
-        suppressClick = false;
-        pointerId = e.pointerId;
-        start = window.performance.now();
-        holdBtn.classList.add("is-holding");
-        setProgress(0);
-        raf = window.requestAnimationFrame(tick);
-      });
-      holdBtn.addEventListener("pointerup", function(e){
-        if(e.pointerId !== pointerId){ return; }
-        var elapsed = window.performance.now() - start;
-        pointerId = null;
-        stopRaf();
-        holdBtn.classList.remove("is-holding");
-        if(completed){ clearSuppressSoon(); return; }
-        setProgress(0);
-        if(elapsed >= TAP_MS){
-          // segurou e soltou antes de completar: cancela, sem
-          // deixar o clique que vem logo depois abrir o WhatsApp
-          suppressClick = true;
-          clearSuppressSoon();
-        }
-        // toque rapido nao mexe no clique, abre direto
-      });
-      holdBtn.addEventListener("pointercancel", function(e){
-        if(e.pointerId !== pointerId){ return; }
-        if(completed){ clearSuppressSoon(); }
-        cancelHold();
-      });
-      holdBtn.addEventListener("pointerleave", function(e){
-        if(e.pointerId !== pointerId || e.pointerType === "touch"){ return; }
-        if(completed){ clearSuppressSoon(); }
-        cancelHold();
-      });
-      holdBtn.addEventListener("click", function(e){
-        if(suppressClick){
-          e.preventDefault();
-          e.stopPropagation();
-          suppressClick = false;
-          window.clearTimeout(suppressTimer);
-        }
-      });
-      // segurar nao pode chamar o menu de copiar link nem arrastar
-      holdBtn.addEventListener("contextmenu", function(e){
-        if(pointerId !== null || completed){ e.preventDefault(); }
-      });
-      holdBtn.addEventListener("dragstart", function(e){ e.preventDefault(); });
-    })();
-
     // Menu de acao liquida: aparece centralizado embaixo logo ao
-    // rolar e passar do botao Pedir orcamento no WhatsApp que fica
-    // logo abaixo de Servicos, assim que esse botao comeca a sair
-    // pelo topo da tela, descolando parecido com o botao fixo
-    // antigo, e some ao subir de novo. Tocar no circulo abre os
-    // itens, tocar fora, apertar Esc ou escolher um item fecha.
+    // rolar e passar do fim de Servicos, assim que os pontinhos
+    // abaixo dos cards saem pelo topo da tela, um pouquinho
+    // acima de onde ficava o botao de orcamento, descolando
+    // parecido com o botao fixo antigo, e some ao subir de novo.
+    // Tocar no circulo abre os itens, tocar fora, apertar Esc ou
+    // escolher um item fecha.
     var liquidMenu = document.getElementById("liquidMenu");
     var liquidTrigger = document.getElementById("liquidTrigger");
-    var mainCta = document.getElementById("mainCta");
-    if(liquidMenu && liquidTrigger && mainCta){
+    var servicesSection = document.getElementById("servicos");
+    if(liquidMenu && liquidTrigger && servicesSection){
       var liquidOpen = false;
       function setLiquidOpen(open){
         liquidOpen = open;
@@ -2129,7 +1884,7 @@
       });
       var liquidTicking = false;
       function updateLiquid(){
-        var show = mainCta.getBoundingClientRect().top < 0;
+        var show = servicesSection.getBoundingClientRect().bottom < 0;
         liquidMenu.classList.toggle("is-visible", show);
         if(!show && liquidOpen){ setLiquidOpen(false); }
       }

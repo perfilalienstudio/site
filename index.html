@@ -169,6 +169,48 @@
   .btn-line:hover{border-color:var(--ink)}
   .btn-line:active{border-color:var(--lime);color:var(--lime)}
 
+  /* botao de segurar, so o Pedir orcamento abaixo de Servicos:
+     base escura com contorno verde e preenchimento horizontal,
+     da esquerda para a direita, acompanhando a largura da pilula.
+     O texto escuro aparece recortado na mesma medida do verde,
+     entao cada letra troca de cor quando o preenchimento passa
+     por ela. Soltar antes do fim faz o verde voltar, completar
+     abre o WhatsApp, e o toque rapido continua abrindo direto,
+     tudo pelo script. Sem movimento, nada enche e o clique abre
+     como qualquer outro botao */
+  .btn-hold{
+    --hold-p:0;
+    position:relative;isolation:isolate;overflow:hidden;
+    background:var(--panel-2);border-color:var(--lime);color:var(--ink);
+    user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;-webkit-user-drag:none;
+  }
+  .btn-hold:hover{border-color:var(--lime);color:var(--ink)}
+  .hold-fill{
+    position:absolute;inset:0;z-index:0;
+    background:var(--lime-grad);
+    transform:scaleX(var(--hold-p));transform-origin:left center;
+    transition:transform 280ms cubic-bezier(.22,.61,.36,1);
+    pointer-events:none;
+  }
+  .hold-label{position:relative;z-index:1;pointer-events:none}
+  .hold-label-fill{
+    position:absolute;inset:0;z-index:2;
+    display:flex;align-items:center;justify-content:center;
+    padding:15px 30px;text-align:center;color:var(--lime-ink);
+    clip-path:inset(0 calc((1 - var(--hold-p)) * 100%) 0 0);
+    transition:clip-path 280ms cubic-bezier(.22,.61,.36,1);
+  }
+  @media(min-width:560px){.cta-row .hold-label-fill{padding-left:24px;padding-right:24px}}
+  /* enquanto segura, quem manda no verde e o dedo, sem transicao
+     atrasando. A transicao so volta ao soltar, para o verde
+     recuar macio quando cancela */
+  .btn-hold.is-holding .hold-fill,
+  .btn-hold.is-holding .hold-label-fill{transition:none}
+  @media(prefers-reduced-motion:reduce){
+    .btn-hold .hold-fill,.btn-hold .hold-label-fill{transition:none}
+  }
+
   /* cabecalho, so a logo centralizada, sem menu, sem arroba e sem linha divisoria */
   .topbar{display:flex;align-items:center;justify-content:center;min-height:68px}
   .brand{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px;padding:8px 12px}
@@ -1148,7 +1190,7 @@
         </div>
       </div>
       <div class="cta-row" id="mainCta">
-        <a class="btn btn-lime" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">Pedir orçamento no WhatsApp</a>
+        <a class="btn btn-hold" id="holdCta" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento"><span class="hold-fill" aria-hidden="true"></span><span class="hold-label">Pedir orçamento no WhatsApp</span><span class="hold-label hold-label-fill" aria-hidden="true">Pedir orçamento no WhatsApp</span></a>
       </div>
     </div>
   </section>
@@ -1663,6 +1705,119 @@
         navigator.clipboard.writeText(message).then(done, fallback);
       } else { fallback(); }
     });
+
+    // Botao de segurar, so o Pedir orcamento abaixo de Servicos,
+    // no espirito do HoldActionButton: segurar enche de verde na
+    // horizontal em cerca de 0,9 segundo, soltar antes cancela e
+    // o verde recua, completar abre o WhatsApp com a mensagem
+    // pronta do proprio link. Toque rapido, ate 0,3 segundo,
+    // continua abrindo direto pelo clique normal, para nao
+    // perder cliente. Teclado abre direto tambem. Com movimento
+    // reduzido, nada enche e o botao funciona como um link comum.
+    (function(){
+      var holdBtn = document.getElementById("holdCta");
+      if(!holdBtn){ return; }
+      var HOLD_MS = 900;
+      var TAP_MS = 300;
+      var raf = null;
+      var start = 0;
+      var pointerId = null;
+      var completed = false;
+      var suppressClick = false;
+      var suppressTimer = null;
+      function reduced(){
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+      function setProgress(p){
+        holdBtn.style.setProperty("--hold-p", p.toFixed(4));
+      }
+      function stopRaf(){
+        if(raf !== null){ window.cancelAnimationFrame(raf); raf = null; }
+      }
+      function clearSuppressSoon(){
+        window.clearTimeout(suppressTimer);
+        suppressTimer = window.setTimeout(function(){ suppressClick = false; }, 450);
+      }
+      function complete(){
+        completed = true;
+        suppressClick = true;
+        stopRaf();
+        holdBtn.classList.remove("is-holding");
+        setProgress(1);
+        var opened = window.open(holdBtn.href, "_blank");
+        if(!opened){ window.location.assign(holdBtn.href); }
+        // a pagina continua atras da nova aba, entao o verde
+        // esvazia depois de um instante, pronto para outro toque
+        window.setTimeout(function(){
+          completed = false;
+          setProgress(0);
+        }, 700);
+      }
+      function tick(now){
+        var p = Math.min(1, (now - start) / HOLD_MS);
+        setProgress(p);
+        if(p >= 1){ complete(); return; }
+        raf = window.requestAnimationFrame(tick);
+      }
+      function cancelHold(){
+        stopRaf();
+        pointerId = null;
+        holdBtn.classList.remove("is-holding");
+        if(!completed){ setProgress(0); }
+      }
+      holdBtn.addEventListener("pointerdown", function(e){
+        if(reduced()){ return; }
+        if(e.button !== undefined && e.button !== 0){ return; }
+        if(pointerId !== null){ return; }
+        window.clearTimeout(suppressTimer);
+        completed = false;
+        suppressClick = false;
+        pointerId = e.pointerId;
+        start = window.performance.now();
+        holdBtn.classList.add("is-holding");
+        setProgress(0);
+        raf = window.requestAnimationFrame(tick);
+      });
+      holdBtn.addEventListener("pointerup", function(e){
+        if(e.pointerId !== pointerId){ return; }
+        var elapsed = window.performance.now() - start;
+        pointerId = null;
+        stopRaf();
+        holdBtn.classList.remove("is-holding");
+        if(completed){ clearSuppressSoon(); return; }
+        setProgress(0);
+        if(elapsed >= TAP_MS){
+          // segurou e soltou antes de completar: cancela, sem
+          // deixar o clique que vem logo depois abrir o WhatsApp
+          suppressClick = true;
+          clearSuppressSoon();
+        }
+        // toque rapido nao mexe no clique, abre direto
+      });
+      holdBtn.addEventListener("pointercancel", function(e){
+        if(e.pointerId !== pointerId){ return; }
+        if(completed){ clearSuppressSoon(); }
+        cancelHold();
+      });
+      holdBtn.addEventListener("pointerleave", function(e){
+        if(e.pointerId !== pointerId || e.pointerType === "touch"){ return; }
+        if(completed){ clearSuppressSoon(); }
+        cancelHold();
+      });
+      holdBtn.addEventListener("click", function(e){
+        if(suppressClick){
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClick = false;
+          window.clearTimeout(suppressTimer);
+        }
+      });
+      // segurar nao pode chamar o menu de copiar link nem arrastar
+      holdBtn.addEventListener("contextmenu", function(e){
+        if(pointerId !== null || completed){ e.preventDefault(); }
+      });
+      holdBtn.addEventListener("dragstart", function(e){ e.preventDefault(); });
+    })();
 
     // Menu de acao liquida: aparece centralizado embaixo logo ao
     // rolar e passar do botao Pedir orcamento no WhatsApp que fica

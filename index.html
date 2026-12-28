@@ -379,9 +379,9 @@
   }
   @media(min-width:640px){.service{flex-basis:42%}}
   @media(min-width:860px){.service{flex-basis:23.2%}}
-  /* vizinho desfocado volta a ficar nitido ao ser escolhido */
-  @media(hover:hover){.service:hover{filter:none}}
-  .service:focus-visible,.service:active{filter:none}
+  /* vizinho desfocado e apagado volta a ficar nitido ao ser escolhido */
+  @media(hover:hover){.service:hover{filter:none;opacity:1}}
+  .service:focus-visible,.service:active{filter:none;opacity:1}
   .services .cta-row{margin-top:var(--space-6)}
   .service-img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
@@ -717,21 +717,67 @@
     .legal-body{padding-left:22px;padding-right:22px}
   }
 
-  /* barra fixa no celular, aparece so depois de rolar a abertura */
+  /* botao fixo no celular, aparece so depois de rolar a abertura.
+     Sem barra atras e sem linhazinha separando: o proprio botao e
+     de vidro liquido, verde translucido com desfoque e saturacao
+     atras, brilho na borda de cima e sombra macia, entao o site
+     aparece atraves dele conforme a pagina rola e ele fica mesclado
+     com o fundo. O verde mantem o texto escuro legivel por cima de
+     qualquer parte da pagina. A area em volta do botao nao recebe
+     toque, so o botao clica, e o respiro de baixo respeita a area
+     segura do celular */
   .dock{
     position:fixed;left:0;right:0;bottom:0;z-index:70;
-    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:rgba(38,40,36,.92);background:oklch(27.3% 0.008 129 / 0.92);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    border-top:1px solid var(--border-soft);
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:none;border:none;
     display:flex;gap:10px;align-items:center;
-    transform:translateY(110%);pointer-events:none;
-    transition:transform 300ms var(--ease);
+    transform:translateY(130%);visibility:hidden;pointer-events:none;
+    transition:transform 300ms var(--ease),visibility 0s linear 300ms;
   }
-  .dock.show{transform:none;pointer-events:auto}
-  .dock .btn{flex:1;min-height:54px;padding-left:12px;padding-right:12px}
+  .dock.show{transform:none;visibility:visible;transition:transform 300ms var(--ease)}
+  .dock .btn{
+    flex:1;min-height:56px;padding-left:12px;padding-right:12px;
+    pointer-events:none;
+    color:var(--lime-ink);
+    border-color:rgb(255 255 255 / 0.38);
+    background:
+      linear-gradient(135deg,rgb(255 255 255 / 0.38),rgb(255 255 255 / 0.07) 42%,rgb(255 255 255 / 0) 62%,rgb(0 0 0 / 0.07)),
+      linear-gradient(135deg,rgb(212 247 60 / 0.58),rgb(198 242 33 / 0.51) 55%,rgb(184 230 23 / 0.58));
+    -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.06);
+    backdrop-filter:blur(18px) saturate(180%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.65),
+      inset 0 -1px 0 rgb(255 255 255 / 0.28),
+      inset 1px 0 0 rgb(255 255 255 / 0.22),
+      inset -1px 0 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 14px 34px rgb(0 0 0 / 0.38);
+    text-shadow:0 1px 0 rgb(255 255 255 / 0.28);
+    transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
+  }
+  .dock.show .btn{pointer-events:auto}
+  /* ao passar o mouse ou apertar, o vidro fica um pouquinho mais
+     fechado, sem virar cor solida, e o texto continua escuro */
+  .dock .btn-lime:hover,.dock .btn-lime:active{
+    color:var(--lime-ink);
+    border-color:rgb(255 255 255 / 0.55);
+    background:
+      linear-gradient(135deg,rgb(255 255 255 / 0.5),rgb(255 255 255 / 0.12) 42%,rgb(255 255 255 / 0) 62%,rgb(0 0 0 / 0.05)),
+      linear-gradient(135deg,rgb(222 250 84 / 0.74),rgb(206 246 48 / 0.68) 55%,rgb(192 236 34 / 0.74));
+  }
   .dock .follow-link{border-bottom:none;padding:10px 6px;white-space:nowrap}
   @media(min-width:860px){.dock{display:none}}
+  /* sem desfoque atras, ou para quem prefere menos transparencia,
+     o botao volta ao verde fechado para o texto nao perder leitura */
+  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .dock .btn{background:var(--lime-grad)}
+  }
+  @media(prefers-reduced-transparency:reduce){
+    .dock .btn{
+      background:var(--lime-grad);
+      -webkit-backdrop-filter:none;backdrop-filter:none;
+    }
+  }
 
   /* entrada leve ao rolar: a secao aparece subindo poucos pixels, uma vez so,
      e os cards entram em sequencia curta pelo atraso de cada um.
@@ -749,7 +795,7 @@
   }
   @media print{
     .reveal-on [data-reveal]{opacity:1;animation:none}
-    .copied{display:none}
+    .copied,.dock{display:none}
   }
 
   @media(prefers-reduced-motion:reduce){
@@ -758,7 +804,7 @@
     .marquee-track{animation:none;width:auto;justify-content:center}
     .marquee-group{flex-wrap:wrap;justify-content:center}
     .marquee-group + .marquee-group{display:none}
-    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
+    .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.dock .btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
     .copied{transform:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
     .service{filter:none !important}
@@ -1142,7 +1188,7 @@
     // Listener passivo e vazio: nao intercepta nem cancela o clique dos links.
     document.addEventListener("touchstart", function(){}, {passive:true});
 
-    // Barra fixa do celular: só entra depois de rolar para fora da abertura.
+    // Botão fixo do celular: só entra depois de rolar para fora da abertura.
     var dock = document.getElementById("dock");
     var heroCta = document.getElementById("abertura");
     if(dock && heroCta && "IntersectionObserver" in window){
@@ -1192,11 +1238,12 @@
         track.scrollTo({left: targetFor(i), behavior: reduced ? "auto" : "smooth"});
       }
       // Cilindro e foco: o card do centro fica de frente e nitido,
-      // sem filtro. Os vizinhos giram para fora, recuam, apagam,
-      // escurecem e desfocam um pouquinho, no maximo 2px de
-      // desfoque, brilho ate 0,68 e cor ate 0,72, mesclados com o
-      // fundo mas sem sumir, ainda dando para ver que tem outro
-      // card do lado para puxar. Tudo cresce suave conforme a
+      // sem filtro e com opacidade cheia. Os vizinhos giram para
+      // fora, recuam, apagam bem mais, escurecem e desfocam um
+      // pouquinho mais, no maximo 2,8px de desfoque, opacidade
+      // ate 0,55, brilho ate 0,68 e cor ate 0,72, bem mesclados
+      // com o fundo mas sem sumir, ainda dando para notar que tem
+      // outro card do lado para puxar. Tudo cresce suave conforme a
       // distancia do centro, entao ao arrastar o foco passa de um
       // card para o outro sem briga. Card longe da tela fica sem
       // filtro, para nao pesar no celular, e os valores andam em
@@ -1213,10 +1260,10 @@
           var ry = (clamped * 42).toFixed(1) + "deg";
           var tz = Math.round(-dist * dist * 190) + "px";
           var sc = (1 - dist * 0.07).toFixed(3);
-          var op = (1 - dist * 0.3).toFixed(2);
           var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
           var dim = blurT * blurT * (3 - 2 * blurT);
-          var blur = Math.round(dim * 2 * 5) / 5;
+          var op = (1 - dim * 0.45).toFixed(2);
+          var blur = Math.round(dim * 2.8 * 5) / 5;
           var bright = Math.round((1 - dim * 0.32) * 50) / 50;
           var sat = Math.round((1 - dim * 0.28) * 50) / 50;
           var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&

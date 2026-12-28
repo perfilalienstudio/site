@@ -676,16 +676,26 @@
     transition:grid-template-rows 480ms cubic-bezier(.3,1.25,.4,1),
       opacity 320ms var(--ease) 60ms,visibility 0s;
   }
+  /* fechado, o bloco recolhido nao deixa respiro nenhum acima do
+     botao, para o circulo ficar com o mesmo respiro em cima,
+     embaixo e na esquerda, acompanhando a curva da pilula.
+     O respiro de baixo so entra junto com a abertura */
   .liquid-items-inner{
     overflow:hidden;min-height:0;
-    display:flex;flex-direction:column;gap:2px;padding-bottom:6px;
+    display:flex;flex-direction:column;gap:6px;padding-bottom:0;
+    transition:padding-bottom 480ms cubic-bezier(.3,1.25,.4,1);
   }
+  .liquid-wrap.is-open .liquid-items-inner{padding-bottom:6px}
+  /* cada item aberto segue o mesmo padrao da pilula fechada:
+     mesma altura do circulo, circulo encostado na esquerda com
+     o respiro do painel igual em cima e embaixo, texto comecando
+     no mesmo lugar e centralizado na vertical com o circulo */
   .liquid-item{
     display:flex;align-items:center;gap:12px;
-    min-height:calc(var(--liquid-circle) + 16px);
-    padding:8px 14px 8px 8px;border-radius:24px;
-    color:var(--ink);font-weight:600;font-size:var(--text-base);
-    letter-spacing:-.01em;line-height:1.25;text-decoration:none;
+    min-height:var(--liquid-circle);
+    padding:0 16px 0 0;border-radius:24px;
+    color:var(--ink);font-weight:600;font-size:.97rem;
+    letter-spacing:-.01em;line-height:1.2;text-decoration:none;
     opacity:0;transform:translateY(14px) scale(.96);filter:blur(4px);
     transition:opacity 300ms var(--ease),transform 420ms cubic-bezier(.3,1.3,.4,1),
       filter 300ms var(--ease),background var(--dur-fast) var(--ease);
@@ -710,7 +720,9 @@
   }
   /* a acao principal ganha o verde da marca, as outras ficam no vidro */
   .liquid-item-main .liquid-item-icon{background:var(--lime-grad);color:var(--lime-ink)}
-  .liquid-item-label{flex:1 1 auto;min-width:0}
+  /* 1px para cima compensa o desenho da letra, que pousa um
+     pouquinho abaixo do centro do circulo */
+  .liquid-item-label{flex:1 1 auto;min-width:0;transform:translateY(-1px)}
   .liquid-item-arr{
     flex:0 0 auto;color:var(--muted);font-weight:600;
     transition:color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
@@ -731,7 +743,7 @@
     border-radius:var(--radius-pill);
     background:transparent;color:var(--ink);
     font:inherit;font-weight:600;font-size:.97rem;letter-spacing:-.01em;
-    text-align:left;
+    line-height:1.2;text-align:left;
     transition:transform var(--dur-fast) var(--ease);
   }
   .liquid-trigger:active{transform:scale(.98)}
@@ -757,7 +769,7 @@
   .liquid-trigger-label{
     display:flex;align-items:center;height:100%;
     padding-left:calc(var(--liquid-circle) + 12px);padding-right:16px;
-    white-space:nowrap;
+    white-space:nowrap;transform:translateY(-1px);
     transition:opacity 220ms var(--ease),filter 220ms var(--ease),
       transform 320ms cubic-bezier(.3,1.25,.4,1);
   }
@@ -789,6 +801,7 @@
     }
     .liquid-wrap.is-visible{transition:opacity 160ms linear,visibility 0s}
     .liquid-panel,.liquid-items,.liquid-wrap.is-open .liquid-items,
+    .liquid-items-inner,
     .liquid-item,.liquid-wrap.is-open .liquid-item,
     .liquid-trigger,.liquid-trigger-icon,.liquid-trigger-label,
     .liquid-trigger-icons svg,.liquid-item-arr{transition:none}

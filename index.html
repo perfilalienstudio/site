@@ -230,7 +230,7 @@
     .intro{display:none}
     .brand img,.hero-inner,.hero-marquee,.services .sec-head,.services .service-track,
     .services .work-controls,.services .cta-row{opacity:1;animation:none;transform:none}
-    .services .service{opacity:1;transform:none}
+    .services .service{opacity:1;transform:none;filter:none}
   }
   /* frase da abertura com as linhas retinhas uma embaixo da outra,
      todas comecando na mesma linhagem, e o bloco centralizado na pagina */
@@ -321,11 +321,15 @@
   }
   /* cilindro leve nos servicos: a faixa tem perspectiva e cada card
      gira conforme a distancia do centro dela, como a parede de um
-     cilindro, recuando e apagando um pouco nas beiradas. Quem manda
-     nos valores e a rolagem, pelo script, entao o transform nao tem
-     transicao, para acompanhar o dedo e o mouse sem atraso. O
-     levantar do mouse e o apertar entram como variaveis no mesmo
-     transform, sem brigar com o giro. Sem movimento, nada gira */
+     cilindro, recuando, apagando e desfocando um pouquinho nas
+     beiradas. O card perto do centro fica nitido, sem filtro, e o
+     desfoque cresce suave nos vizinhos, acompanhando a rolagem.
+     Quem manda nos valores e a rolagem, pelo script, entao o
+     transform e o filtro nao tem transicao, para acompanhar o dedo
+     e o mouse sem atraso. O levantar do mouse e o apertar entram
+     como variaveis no mesmo transform, sem brigar com o giro, e
+     passar o mouse, focar ou apertar um vizinho deixa ele nitido.
+     Sem movimento, nada gira nem desfoca */
   @media(prefers-reduced-motion:no-preference){
     .service-track{perspective:900px}
   }
@@ -335,12 +339,16 @@
     background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-card);
     text-decoration:none;
     opacity:var(--cyl-op,1);
+    filter:var(--cyl-filter,none);
     transform:rotateY(var(--cyl-ry,0deg)) translateZ(var(--cyl-tz,0px))
       translateY(var(--lift,0px)) scale(calc(var(--cyl-sc,1) * var(--press,1)));
     transition:border-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);
   }
   @media(min-width:640px){.service{flex-basis:42%}}
   @media(min-width:860px){.service{flex-basis:23.2%}}
+  /* vizinho desfocado volta a ficar nitido ao ser escolhido */
+  @media(hover:hover){.service:hover{filter:none}}
+  .service:focus-visible,.service:active{filter:none}
   .services .cta-row{margin-top:var(--space-6)}
   .service-img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
@@ -720,6 +728,7 @@
     .service,.service-cap,.s-arr,.work,.w-arr,.btn,.dock,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
     .copied{transform:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
+    .service{filter:none !important}
   }
 </style>
 </head>
@@ -1118,8 +1127,9 @@
     // pontinhos, setas no computador e arrastar com o mouse sem disparar
     // o clique. Sem rolagem automatica. O de servicos ganha o cilindro
     // leve: cada card gira conforme a distancia do centro da faixa,
-    // recuando nas beiradas, so transform e opacidade, sem pesar no
-    // celular. Trabalhos recentes fica como estava, sem giro.
+    // recuando nas beiradas, com o card do centro nitido e os
+    // vizinhos um pouquinho desfocados, sem pesar no celular.
+    // Trabalhos recentes fica como estava, sem giro nem desfoque.
     function setupCarousel(trackId, cardClass, dotsId, prevId, nextId, itemLabel, cylinder){
       var track = document.getElementById(trackId);
       if(!track){ return; }
@@ -1148,10 +1158,15 @@
         i = Math.max(0, Math.min(cards.length - 1, i));
         track.scrollTo({left: targetFor(i), behavior: reduced ? "auto" : "smooth"});
       }
-      // Cilindro: o card do centro fica de frente, os das beiradas
-      // giram para fora, recuam e apagam um pouco, como a parede de
-      // um cilindro. So mexe nas variaveis quando o valor muda, e
-      // com movimento reduzido nao gira nada.
+      // Cilindro e foco: o card do centro fica de frente e nitido,
+      // sem filtro. Os vizinhos giram para fora, recuam, apagam e
+      // desfocam um pouquinho, no maximo 2px, com o desfoque
+      // crescendo suave conforme a distancia do centro, entao ao
+      // arrastar o foco passa de um card para o outro sem briga.
+      // Card longe da tela fica sem filtro, para nao pesar no
+      // celular, e o raio anda em passinhos de 0,2px pelo mesmo
+      // motivo. So mexe nas variaveis quando o valor muda, e com
+      // movimento reduzido nao gira nem desfoca nada.
       function updateCylinder(){
         if(!cylinder || reduced){ return; }
         var center = track.scrollLeft + track.clientWidth / 2;
@@ -1163,13 +1178,19 @@
           var tz = Math.round(-dist * dist * 190) + "px";
           var sc = (1 - dist * 0.07).toFixed(3);
           var op = (1 - dist * 0.22).toFixed(2);
-          var key = ry + "|" + tz + "|" + sc + "|" + op;
+          var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
+          var blur = Math.round(blurT * blurT * (3 - 2 * blurT) * 2 * 5) / 5;
+          var near = card.offsetLeft + card.offsetWidth > track.scrollLeft - 80 &&
+            card.offsetLeft < track.scrollLeft + track.clientWidth + 80;
+          var filter = near && blur >= 0.2 ? "blur(" + blur.toFixed(1) + "px)" : "none";
+          var key = ry + "|" + tz + "|" + sc + "|" + op + "|" + filter;
           if(card.__cyl === key){ return; }
           card.__cyl = key;
           card.style.setProperty("--cyl-ry", ry);
           card.style.setProperty("--cyl-tz", tz);
           card.style.setProperty("--cyl-sc", sc);
           card.style.setProperty("--cyl-op", op);
+          card.style.setProperty("--cyl-filter", filter);
         });
       }
       function paint(){

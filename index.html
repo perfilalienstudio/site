@@ -352,12 +352,13 @@
   }
   /* cilindro leve nos servicos: a faixa tem perspectiva e cada card
      gira conforme a distancia do centro dela, como a parede de um
-     cilindro, recuando nas beiradas. O vizinho fica como previa
-     apagada, visivel o bastante para dar vontade de puxar, sem
-     brigar com o card central nitido: opacidade em torno de 0,45,
-     desfoque leve em torno de 2px, brilho e cor um pouco menores.
-     O card perto do centro fica nitido, sem filtro, e o apagamento
-     cresce suave nos vizinhos, acompanhando a rolagem.
+     cilindro, recuando nas beiradas. O vizinho fica como previa,
+     visivel o bastante para dar vontade de puxar, sem brigar com
+     o card central nitido: sem opacidade, so desfoque leve em
+     torno de 2px, brilho e cor um pouco menores.
+     O card perto do centro fica nitido, sem filtro, e o desfoque
+     e o escurecimento crescem suave nos vizinhos, acompanhando
+     a rolagem.
      Quem manda nos valores e a rolagem, pelo script, entao o
      transform e o filtro nao tem transicao, para acompanhar o dedo
      e o mouse sem atraso. O levantar do mouse e o apertar entram
@@ -372,7 +373,6 @@
     flex:0 0 min(78%,320px);scroll-snap-align:start;
     background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-card);
     text-decoration:none;
-    opacity:var(--cyl-op,1);
     filter:var(--cyl-filter,none);
     transform:rotateY(var(--cyl-ry,0deg)) translateZ(var(--cyl-tz,0px))
       translateY(var(--lift,0px)) scale(calc(var(--cyl-sc,1) * var(--press,1)));
@@ -380,9 +380,9 @@
   }
   @media(min-width:640px){.service{flex-basis:42%}}
   @media(min-width:860px){.service{flex-basis:23.2%}}
-  /* vizinho desfocado e apagado volta a ficar nitido ao ser escolhido */
-  @media(hover:hover){.service:hover{filter:none;opacity:1}}
-  .service:focus-visible,.service:active{filter:none;opacity:1}
+  /* vizinho desfocado e escurecido volta a ficar nitido ao ser escolhido */
+  @media(hover:hover){.service:hover{filter:none}}
+  .service:focus-visible,.service:active{filter:none}
   .services .cta-row{margin-top:var(--space-6)}
   .service-img{
     display:block;width:100%;height:auto;aspect-ratio:1100/860;object-fit:contain;
@@ -1159,11 +1159,11 @@
         track.scrollTo({left: targetFor(i), behavior: reduced ? "auto" : "smooth"});
       }
       // Cilindro e foco: o card do centro fica de frente e nitido,
-      // sem filtro e com opacidade cheia. Os vizinhos giram para
-      // fora, recuam e ficam como previa apagada, sem brigar com
-      // o central: no maximo 2px de desfoque, opacidade ate 0,45,
-      // brilho ate 0,80 e cor ate 0,85, visiveis o bastante para
-      // dar vontade de puxar. Tudo cresce suave conforme a
+      // sem filtro. Os vizinhos giram para fora, recuam e ficam
+      // como previa, sem brigar com o central e sem opacidade:
+      // no maximo 2px de desfoque, brilho ate 0,80 e cor ate
+      // 0,85, visiveis o bastante para dar vontade de puxar.
+      // Tudo cresce suave conforme a
       // distancia do centro, entao ao arrastar o foco passa de um
       // card para o outro sem briga. Card longe da tela fica sem
       // filtro, para nao pesar no celular, e os valores andam em
@@ -1182,7 +1182,6 @@
           var sc = (1 - dist * 0.07).toFixed(3);
           var blurT = Math.max(0, Math.min(1, (dist - 0.12) / 0.5));
           var dim = blurT * blurT * (3 - 2 * blurT);
-          var op = (1 - dim * 0.55).toFixed(2);
           var blur = Math.round(dim * 2 * 5) / 5;
           var bright = Math.round((1 - dim * 0.2) * 50) / 50;
           var sat = Math.round((1 - dim * 0.15) * 50) / 50;
@@ -1193,13 +1192,12 @@
             filter = "brightness(" + bright.toFixed(2) + ") saturate(" + sat.toFixed(2) + ")";
             if(blur >= 0.2){ filter = "blur(" + blur.toFixed(1) + "px) " + filter; }
           }
-          var key = ry + "|" + tz + "|" + sc + "|" + op + "|" + filter;
+          var key = ry + "|" + tz + "|" + sc + "|" + filter;
           if(card.__cyl === key){ return; }
           card.__cyl = key;
           card.style.setProperty("--cyl-ry", ry);
           card.style.setProperty("--cyl-tz", tz);
           card.style.setProperty("--cyl-sc", sc);
-          card.style.setProperty("--cyl-op", op);
           card.style.setProperty("--cyl-filter", filter);
         });
       }

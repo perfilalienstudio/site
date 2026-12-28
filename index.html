@@ -1335,12 +1335,13 @@
     document.addEventListener("touchstart", function(){}, {passive:true});
 
     // Sons curtinhos gerados no navegador, no espirito dos codigos
-    // que Felipe mandou: sucesso ao clicar em qualquer link, card
-    // de Servicos, trabalho recente, botao e item do menu, deslize
-    // ao rolar a pagina e ao arrastar os carrosseis, um sonzinho
-    // de abrir so no maisinho do menu liquido e um obturador so
-    // na caixinha do rodape, no arroba, nos links e no e-mail,
-    // diferentes do de sucesso. Volume baixinho, nada trava
+    // que Felipe mandou: sucesso ao clicar nos botoes, deslize ao
+    // rolar a pagina e ao arrastar os carrosseis, um sonzinho de
+    // abrir no maisinho do menu liquido e em todos os links da
+    // pagina, Servicos e Trabalhos recentes incluidos, e um
+    // obturador so na caixinha do rodape, no arroba, nos links e
+    // no e-mail, diferentes do de sucesso.
+    // Volume baixinho, nada trava
     // clique nem navegacao, e
     // nenhum som sai antes do primeiro toque ou tecla da pessoa,
     // que e quando o navegador libera o audio.
@@ -1387,8 +1388,10 @@
       tone(987.77, 0, 0.16, 0.04, "triangle");
       tone(1318.51, 0.07, 0.22, 0.035, "sine");
     }
-    // Abrir o menu: um soprinho subindo, diferente do sucesso.
-    // Fechar desce pelo mesmo caminho, mais baixinho ainda.
+    // Abrir: um soprinho subindo, diferente do sucesso. Toca no
+    // maisinho ao abrir e em todos os links da pagina, menos os
+    // da caixinha do rodape. Fechar o menu desce pelo mesmo
+    // caminho, mais baixinho ainda, sem mudar o maisinho.
     function playOpen(opening){
       var ctx = ensureAudio();
       if(!ctx){ return; }
@@ -1480,10 +1483,12 @@
       }catch(e){}
       return true;
     }
-    // Clique em link, card, botao ou item do menu toca o sucesso.
-    // O maisinho do menu toca o de abrir no lugar, lendo o estado
-    // que o clique acabou de deixar nele, e a caixinha do rodape
-    // toca o obturador no lugar: o arroba, Servicos, Trabalhos,
+    // Clique em botao toca o sucesso. O maisinho do menu nao
+    // muda, toca o de abrir lendo o estado que o clique acabou
+    // de deixar nele, e todos os links da pagina tocam o de
+    // abrir tambem, porque combinou mais, Servicos, Trabalhos
+    // recentes e os demais. A caixinha do rodape toca o
+    // obturador no lugar: o arroba, Servicos, Trabalhos,
     // Portfolio, WhatsApp, Instagram, Behance e o e-mail. So
     // esses itens, a faixa legal de baixo continua no sucesso.
     // Clique cancelado, como arrastar o carrossel, nem chega
@@ -1505,6 +1510,10 @@
       if(!el || el === document){ return; }
       if(el.id === "liquidTrigger"){
         playOpen(el.getAttribute("aria-expanded") === "true");
+        return;
+      }
+      if(el.tagName === "A"){
+        playOpen(true);
         return;
       }
       playSuccess();

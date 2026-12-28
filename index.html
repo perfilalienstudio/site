@@ -1451,6 +1451,182 @@
     // Listener passivo e vazio: nao intercepta nem cancela o clique dos links.
     document.addEventListener("touchstart", function(){}, {passive:true});
 
+    // Sons curtinhos gerados no navegador, no espirito dos codigos
+    // que Felipe mandou: sucesso ao clicar em qualquer link, card
+    // de Servicos, trabalho recente, botao e item do menu, deslize
+    // ao rolar a pagina e ao arrastar os carrosseis, e um sonzinho
+    // de abrir so no maisinho do menu liquido, diferente do de
+    // sucesso. Volume baixinho, nada trava clique nem navegacao, e
+    // nenhum som sai antes do primeiro toque ou tecla da pessoa,
+    // que e quando o navegador libera o audio.
+    var audioCtx = null;
+    var noiseBuffer = null;
+    var lastSwipeAt = 0;
+    var quietUntil = 0;
+    function ensureAudio(){
+      try{
+        if(!audioCtx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC){ return null; }
+          audioCtx = new AC();
+        }
+        if(audioCtx.state === "suspended"){ audioCtx.resume(); }
+        return audioCtx;
+      }catch(e){ return null; }
+    }
+    ["pointerdown", "touchstart", "keydown"].forEach(function(type){
+      window.addEventListener(type, ensureAudio, {passive:true});
+    });
+    function tone(freq, delay, dur, gainValue, type){
+      var ctx = ensureAudio();
+      if(!ctx){ return; }
+      var t0 = ctx.currentTime + delay;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(gainValue, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+    // Sucesso: duas notinhas subindo, curtinhas e baixinhas.
+    // A rolagem suave que um clique pode disparar, como ancora
+    // ou seta do carrossel, fica quieta por um instante para o
+    // deslize nao tocar por cima do sucesso.
+    function playSuccess(){
+      quietUntil = window.performance.now() + 800;
+      tone(987.77, 0, 0.16, 0.04, "triangle");
+      tone(1318.51, 0.07, 0.22, 0.035, "sine");
+    }
+    // Abrir o menu: um soprinho subindo, diferente do sucesso.
+    // Fechar desce pelo mesmo caminho, mais baixinho ainda.
+    function playOpen(opening){
+      var ctx = ensureAudio();
+      if(!ctx){ return; }
+      quietUntil = window.performance.now() + 500;
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(opening ? 520 : 760, t0);
+      osc.frequency.exponentialRampToValueAtTime(opening ? 880 : 440, t0 + 0.14);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(opening ? 0.045 : 0.03, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.2);
+    }
+    // Deslize: ruido filtrado varrendo de um lado para o outro,
+    // bem baixinho, com pausa minima entre um e outro para a
+    // rolagem nao virar barulho continuo. So toca com o audio ja
+    // liberado pelo primeiro toque, nunca cria som do nada ao
+    // rolar. A direcao da rolagem manda no sentido da varredura.
+    function playSwipe(direction){
+      var now = window.performance.now();
+      if(now < quietUntil || now - lastSwipeAt < 650){ return false; }
+      if(!audioCtx || audioCtx.state !== "running"){ return false; }
+      lastSwipeAt = now;
+      try{
+        var ctx = audioCtx;
+        if(!noiseBuffer){
+          noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
+          var data = noiseBuffer.getChannelData(0);
+          for(var i = 0; i < data.length; i++){ data[i] = Math.random() * 2 - 1; }
+        }
+        var t0 = ctx.currentTime;
+        var source = ctx.createBufferSource();
+        source.buffer = noiseBuffer;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 1.1;
+        filter.frequency.setValueAtTime(direction > 0 ? 520 : 1600, t0);
+        filter.frequency.exponentialRampToValueAtTime(direction > 0 ? 1600 : 520, t0 + 0.16);
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.02, t0 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start(t0);
+        source.stop(t0 + 0.2);
+      }catch(e){}
+      return true;
+    }
+    // Clique em link, card, botao ou item do menu toca o sucesso.
+    // O maisinho do menu toca o de abrir no lugar, lendo o estado
+    // que o clique acabou de deixar nele. Clique cancelado, como
+    // arrastar o carrossel ou soltar o segurar antes do fim, nem
+    // chega aqui, entao nao toca nada. Nada e cancelado aqui, a
+    // navegacao segue do mesmo jeito, com ou sem som.
+    document.addEventListener("click", function(e){
+      if(e.defaultPrevented){ return; }
+      var el = e.target;
+      while(el && el !== document && el.tagName !== "A" && el.tagName !== "BUTTON"){
+        el = el.parentNode;
+      }
+      if(!el || el === document){ return; }
+      if(el.id === "liquidTrigger"){
+        playOpen(el.getAttribute("aria-expanded") === "true");
+        return;
+      }
+      playSuccess();
+    });
+    // Deslize na rolagem da pagina: so depois de rolar um tanto
+    // de verdade, e com a pausa do playSwipe segurando a repeticao.
+    var lastPageY = window.scrollY;
+    var pageAccum = 0;
+    var lastPageScrollAt = 0;
+    window.addEventListener("scroll", function(){
+      var y = window.scrollY;
+      var now = window.performance.now();
+      if(now < quietUntil){
+        pageAccum = 0;
+        lastPageY = y;
+        lastPageScrollAt = now;
+        return;
+      }
+      if(now - lastPageScrollAt > 350){ pageAccum = 0; }
+      lastPageScrollAt = now;
+      pageAccum += y - lastPageY;
+      lastPageY = y;
+      if(Math.abs(pageAccum) >= 150 && playSwipe(pageAccum > 0 ? 1 : -1)){
+        pageAccum = 0;
+      }
+    }, {passive:true});
+    // Deslize ao arrastar os carrosseis de Servicos e de
+    // Trabalhos recentes, pelo mesmo caminho da rolagem da pagina.
+    ["serviceTrack", "workTrack"].forEach(function(trackId){
+      var track = document.getElementById(trackId);
+      if(!track){ return; }
+      var lastX = track.scrollLeft;
+      var accum = 0;
+      var lastScrollAt = 0;
+      track.addEventListener("scroll", function(){
+        var x = track.scrollLeft;
+        var now = window.performance.now();
+        if(now < quietUntil){
+          accum = 0;
+          lastX = x;
+          lastScrollAt = now;
+          return;
+        }
+        if(now - lastScrollAt > 350){ accum = 0; }
+        lastScrollAt = now;
+        accum += x - lastX;
+        lastX = x;
+        if(Math.abs(accum) >= 90 && playSwipe(accum > 0 ? 1 : -1)){
+          accum = 0;
+        }
+      }, {passive:true});
+    });
+
     // Servicos em cascata de texto abaixo da frase de abertura: um
     // por vez, na ordem da lista, trocando a cada cerca de 2,4
     // segundos. As letras de cada servico entram em sequencia pelo
@@ -1790,6 +1966,9 @@
       function complete(){
         completed = true;
         suppressClick = true;
+        // completar o segurar confirma como um clique, entao
+        // toca o mesmo som de sucesso dos links
+        playSuccess();
         stopRaf();
         holdBtn.classList.remove("is-holding");
         setProgress(1);

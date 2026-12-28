@@ -1335,8 +1335,10 @@
     document.addEventListener("touchstart", function(){}, {passive:true});
 
     // Sons curtinhos gerados no navegador, no espirito dos codigos
-    // que Felipe mandou: sucesso ao clicar nos botoes, deslize ao
-    // rolar a pagina e ao arrastar os carrosseis, um sonzinho de
+    // que Felipe mandou: sucesso ao clicar nos botoes, deslize so
+    // ao arrastar para o lado os carrosseis de Servicos e de
+    // Trabalhos recentes, somente neles, entrando logo no comeco
+    // do arrasto, um sonzinho de
     // abrir no maisinho do menu liquido e em todos os links da
     // pagina, Servicos e Trabalhos recentes incluidos, e um
     // obturador so na caixinha do rodape, no arroba, nos links e
@@ -1348,7 +1350,6 @@
     var audioCtx = null;
     var noiseBuffer = null;
     var lastSwipeAt = 0;
-    var quietUntil = 0;
     function ensureAudio(){
       try{
         if(!audioCtx){
@@ -1380,11 +1381,7 @@
       osc.stop(t0 + dur + 0.02);
     }
     // Sucesso: duas notinhas subindo, curtinhas e baixinhas.
-    // A rolagem suave que um clique pode disparar, como ancora
-    // ou seta do carrossel, fica quieta por um instante para o
-    // deslize nao tocar por cima do sucesso.
     function playSuccess(){
-      quietUntil = window.performance.now() + 800;
       tone(987.77, 0, 0.16, 0.04, "triangle");
       tone(1318.51, 0.07, 0.22, 0.035, "sine");
     }
@@ -1395,7 +1392,6 @@
     function playOpen(opening){
       var ctx = ensureAudio();
       if(!ctx){ return; }
-      quietUntil = window.performance.now() + 500;
       var t0 = ctx.currentTime;
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
@@ -1424,12 +1420,9 @@
     // de ruido bem curtinho, um atras do outro, o segundo um
     // pouquinho mais grave e mais baixo, como o clique e o
     // fecha de uma camera. Diferente das notinhas do sucesso.
-    // A rolagem suave das ancoras de Servicos e Trabalhos fica
-    // quieta por um instante, para o deslize nao tocar por cima.
     function playShutter(){
       var ctx = ensureAudio();
       if(!ctx){ return; }
-      quietUntil = window.performance.now() + 800;
       try{
         var t0 = ctx.currentTime;
         [[0, 1900, 0.055], [0.075, 1250, 0.042]].forEach(function(click){
@@ -1452,14 +1445,20 @@
       }catch(e){}
     }
     // Deslize: ruido filtrado varrendo de um lado para o outro,
-    // bem baixinho, com pausa minima entre um e outro para a
-    // rolagem nao virar barulho continuo. So toca com o audio ja
-    // liberado pelo primeiro toque, nunca cria som do nada ao
-    // rolar. A direcao da rolagem manda no sentido da varredura.
+    // bem baixinho, com pausa minima entre um e outro para o
+    // arrasto nao virar barulho continuo. So toca arrastando
+    // para o lado Servicos ou Trabalhos recentes, somente
+    // neles, e com o audio ja liberado pelo toque do arrasto.
+    // A direcao do arrasto manda no sentido da varredura.
+    // Clicar num servico ou num trabalho segue no som de abrir.
     function playSwipe(direction){
       var now = window.performance.now();
-      if(now < quietUntil || now - lastSwipeAt < 650){ return false; }
-      if(!audioCtx || audioCtx.state !== "running"){ return false; }
+      if(now - lastSwipeAt < 450){ return false; }
+      if(!audioCtx){ ensureAudio(); }
+      if(!audioCtx || audioCtx.state !== "running"){
+        if(audioCtx){ ensureAudio(); }
+        return false;
+      }
       lastSwipeAt = now;
       try{
         var ctx = audioCtx;
@@ -1492,7 +1491,8 @@
     // Portfolio, WhatsApp, Instagram, Behance e o e-mail. So
     // esses itens, a faixa legal de baixo continua no sucesso.
     // Clique cancelado, como arrastar o carrossel, nem chega
-    // aqui, entao nao toca nada.
+    // aqui, entao nao toca o de abrir. No arrasto, quem toca
+    // e o deslize, pelo caminho logo abaixo.
     // Nada e cancelado aqui, a navegacao segue do mesmo jeito,
     // com ou sem som.
     document.addEventListener("click", function(e){
@@ -1518,40 +1518,45 @@
       }
       playSuccess();
     });
-    // Deslize na rolagem da pagina: so depois de rolar um tanto
-    // de verdade, e com a pausa do playSwipe segurando a repeticao.
-    var lastPageY = window.scrollY;
-    var pageAccum = 0;
-    var lastPageScrollAt = 0;
-    window.addEventListener("scroll", function(){
-      var y = window.scrollY;
-      var now = window.performance.now();
-      if(now < quietUntil){
-        pageAccum = 0;
-        lastPageY = y;
-        lastPageScrollAt = now;
-        return;
-      }
-      if(now - lastPageScrollAt > 350){ pageAccum = 0; }
-      lastPageScrollAt = now;
-      pageAccum += y - lastPageY;
-      lastPageY = y;
-      if(Math.abs(pageAccum) >= 150 && playSwipe(pageAccum > 0 ? 1 : -1)){
-        pageAccum = 0;
-      }
-    }, {passive:true});
-    // Deslize ao arrastar os carrosseis de Servicos e de
-    // Trabalhos recentes, pelo mesmo caminho da rolagem da pagina.
+    // Deslize so arrastando para o lado Servicos e Trabalhos
+    // recentes, somente neles. Rolar a pagina nao toca, e a
+    // faixa andando sozinha pelas setas, pelos pontinhos ou
+    // pelo encaixe no fim do arrasto com o mouse tambem nao,
+    // porque o som so entra com o dedo ou o mouse arrastando
+    // a faixa, e no embalo curtinho logo depois de soltar no
+    // toque. Arrastou um tantinho para o lado, toca. Clicou
+    // num card sem arrastar, segue o som de abrir de cima.
     ["serviceTrack", "workTrack"].forEach(function(trackId){
       var track = document.getElementById(trackId);
       if(!track){ return; }
       var lastX = track.scrollLeft;
       var accum = 0;
       var lastScrollAt = 0;
+      var dragActiveUntil = 0;
+      function markDrag(extraMs){
+        dragActiveUntil = window.performance.now() + extraMs;
+      }
+      track.addEventListener("pointerdown", function(){ markDrag(1500); }, {passive:true});
+      track.addEventListener("touchstart", function(){ markDrag(1500); }, {passive:true});
+      track.addEventListener("touchmove", function(){ markDrag(1200); }, {passive:true});
+      track.addEventListener("pointermove", function(e){
+        if(e.buttons > 0){ markDrag(1200); }
+      }, {passive:true});
+      track.addEventListener("touchend", function(){ markDrag(650); }, {passive:true});
+      track.addEventListener("touchcancel", function(){ markDrag(650); }, {passive:true});
+      track.addEventListener("pointerup", function(e){
+        markDrag(e.pointerType === "mouse" ? 120 : 650);
+      }, {passive:true});
+      // No toque, o navegador cancela o ponteiro quando a
+      // rolagem lateral assume, bem no comeco do arrasto,
+      // entao esse cancelamento nao encerra o arrasto.
+      track.addEventListener("pointercancel", function(e){
+        markDrag(e.pointerType === "mouse" ? 120 : 1200);
+      }, {passive:true});
       track.addEventListener("scroll", function(){
         var x = track.scrollLeft;
         var now = window.performance.now();
-        if(now < quietUntil){
+        if(now > dragActiveUntil){
           accum = 0;
           lastX = x;
           lastScrollAt = now;
@@ -1561,7 +1566,7 @@
         lastScrollAt = now;
         accum += x - lastX;
         lastX = x;
-        if(Math.abs(accum) >= 90 && playSwipe(accum > 0 ? 1 : -1)){
+        if(Math.abs(accum) >= 36 && playSwipe(accum > 0 ? 1 : -1)){
           accum = 0;
         }
       }, {passive:true});

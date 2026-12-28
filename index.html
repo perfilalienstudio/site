@@ -226,7 +226,7 @@
        pouco mais baixo. As duracoes diminuem na mesma medida do
        atraso, entao todos assentam juntos com a logo, aos 1700ms */
     .hero-inner{--rise:64px;animation:rise-in 1160ms var(--ease-intro) 540ms backwards}
-    .hero-marquee{--rise:76px;animation:rise-in 1110ms var(--ease-intro) 590ms backwards}
+    .hero-cascade{--rise:76px;animation:rise-in 1110ms var(--ease-intro) 590ms backwards}
     .services .sec-head{--rise:88px;animation:rise-in 1060ms var(--ease-intro) 640ms backwards}
     .services .service-track{--rise:100px;animation:rise-in 1010ms var(--ease-intro) 690ms backwards}
     .services .work-controls{--rise:88px;animation:rise-in 960ms var(--ease-intro) 740ms backwards}
@@ -259,9 +259,11 @@
   }
   @media print{
     .intro{display:none}
-    .brand img,.hero-inner,.hero-marquee,.services .sec-head,.services .service-track,
+    .brand img,.hero-inner,.hero-cascade,.services .sec-head,.services .service-track,
     .services .work-controls,.services .cta-row{opacity:1;animation:none;transform:none}
     .services .service{opacity:1;transform:none;filter:none}
+    .cascade-stage{display:none}
+    .cascade-static{display:block}
   }
   /* frase da abertura com as linhas retinhas uma embaixo da outra,
      todas comecando na mesma linhagem, e o bloco centralizado na pagina */
@@ -277,32 +279,53 @@
   }
   /* orcamento so em verde, sem linhazinha embaixo */
   h1 .hero-accent{color:var(--lime)}
-  /* faixa de servicos em loop, mesmo texto e bolinha verde da abertura,
-     passando de um lado ao outro da tela e voltando pelo outro canto.
-     Margem maior para manter o mesmo espacamento de antes, sem a linhazinha */
-  .hero-marquee{
-    margin:calc(var(--space-10) + 4px + var(--space-6)) auto 0;overflow:hidden;
-    -webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
-    mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);
+  /* servicos em cascata de texto abaixo da frase de abertura: um
+     servico por vez, centralizado, com as letras entrando em
+     sequencia de baixo para cima e saindo do mesmo jeito, trocando
+     a cada cerca de 2,4 segundos pelo script. Mesmo texto, bolinha
+     verde e margem da faixa antiga, sem a linhazinha. A altura e
+     fixa para a troca nao empurrar o resto da pagina, e a lista
+     parada so aparece sem movimento ou na impressao */
+  .hero-cascade{
+    margin:calc(var(--space-10) + 4px + var(--space-6)) auto 0;
+    padding:0 22px;text-align:center;
   }
-  .marquee-track{
-    display:flex;width:max-content;
-    animation:hero-marquee 28s linear infinite;
-    will-change:transform;
+  .cascade-stage{
+    position:relative;height:1.55em;
+    color:var(--muted);font-size:.98rem;line-height:1.55;
   }
-  .marquee-group{display:flex;align-items:center;flex:0 0 auto}
-  .marquee-item{
-    display:inline-flex;align-items:center;gap:12px;padding-right:12px;
-    white-space:nowrap;color:var(--muted);font-size:.98rem;line-height:1.55;
+  .cascade-item{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    white-space:nowrap;pointer-events:none;
   }
-  .marquee-item .dot{color:var(--lime);font-weight:700}
-  @keyframes hero-marquee{
-    from{transform:translateX(0)}
-    to{transform:translateX(-25%)}
+  .cascade-item .dot{
+    color:var(--lime);font-weight:700;
+    opacity:0;transform:translateY(10px);filter:blur(3px);
+    transition:opacity 380ms var(--ease),transform 460ms cubic-bezier(.3,1.3,.4,1),
+      filter 380ms var(--ease);
   }
-  @media(hover:hover){
-    .hero-marquee:hover .marquee-track{animation-play-state:paused}
+  .cascade-item.is-on .dot{opacity:1;transform:none;filter:none}
+  .cascade-letter{
+    display:inline-block;white-space:pre;
+    opacity:0;transform:translateY(12px);filter:blur(3px);
+    transition:opacity 380ms var(--ease),transform 460ms cubic-bezier(.3,1.3,.4,1),
+      filter 380ms var(--ease);
+    transition-delay:calc(var(--r,0) * 16ms);
   }
+  .cascade-item.is-on .cascade-letter{
+    opacity:1;transform:none;filter:none;
+    transition-delay:calc(var(--n,0) * 22ms);
+  }
+  /* sem script, o primeiro servico fica visivel, sem cascata */
+  .cascade-item.is-on .cascade-text{opacity:1}
+  .cascade-text{opacity:0}
+  .cascade-ready .cascade-text{opacity:1}
+  .cascade-static{
+    display:none;margin:0 auto;max-width:34em;
+    color:var(--muted);font-size:.98rem;line-height:1.7;
+  }
+  .cascade-static .dot{color:var(--lime);font-weight:700}
   .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:var(--space-8)}
   .cta-row .btn{flex:1 1 100%}
   @media(min-width:560px){.cta-row .btn{flex:0 1 auto;min-width:218px;padding-left:24px;padding-right:24px}}
@@ -583,10 +606,11 @@
   .copy-icons .icon-check{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-copy{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-check{opacity:1;filter:none}
-  /* menu de acao liquida, no lugar do botao fixo antigo: um circulo
-     de vidro escuro centralizado no finalzinho da tela, do mesmo
-     tamanho e formato circular dos quadradinhos dos itens, com o
-     Pedir orcamento no WhatsApp em circulo verde igual ao item dele.
+  /* menu de acao liquida, no lugar do botao fixo antigo: fechado, e
+     uma pilula de vidro escuro centralizada no finalzinho da tela,
+     no mesmo formato circular e tamanho dos itens, com o circulo
+     verde do WhatsApp e a palavra Pedir orcamento no WhatsApp ao
+     lado, igual ao item de orcamento de dentro do menu.
      So aparece ao rolar e passar do botao de orcamento abaixo de
      Servicos, descolando de baixo parecido com o botao fixo antigo,
      e some ao subir de novo. Ao tocar, o circulo cresce para cima
@@ -615,7 +639,7 @@
   }
   .liquid-panel{
     position:relative;isolation:isolate;overflow:hidden;
-    width:calc(var(--liquid-circle) + 12px);
+    width:min(340px,calc(100vw - 16px));
     padding:6px;border-radius:var(--radius-pill);
     background:rgb(28 30 27 / 0.58);
     -webkit-backdrop-filter:blur(20px) saturate(170%);
@@ -694,30 +718,52 @@
   .liquid-item:hover .liquid-item-arr,.liquid-item:focus-visible .liquid-item-arr{
     color:var(--lime);transform:translate(1px,-1px);
   }
-  /* botao que abre e fecha, na base do bloco: circulo verde do
-     mesmo tamanho dos quadradinhos dos itens, bem parecido com o
-     item de orcamento, com o simbolo do WhatsApp. Ao abrir, o
-     simbolo troca com desfoque pelo x de fechar e o circulo volta
-     para o vidro, para nao repetir o item de orcamento */
+  /* botao que abre e fecha, na base do bloco: fechado, e a pilula
+     inteira, com o circulo verde do mesmo tamanho dos quadradinhos
+     dos itens e a palavra Pedir orcamento no WhatsApp ao lado, bem
+     parecido com o item de orcamento. Ao abrir, a palavra some com
+     desfoque, o circulo desliza para o centro, volta para o vidro
+     e o simbolo troca pelo x de fechar, para nao repetir o item */
   .liquid-trigger{
-    position:relative;z-index:1;display:grid;place-items:center;
+    position:relative;z-index:1;display:block;
+    width:100%;height:var(--liquid-circle);
+    margin:0;padding:0;border:none;cursor:pointer;
+    border-radius:var(--radius-pill);
+    background:transparent;color:var(--ink);
+    font:inherit;font-weight:600;font-size:.97rem;letter-spacing:-.01em;
+    text-align:left;
+    transition:transform var(--dur-fast) var(--ease);
+  }
+  .liquid-trigger:active{transform:scale(.98)}
+  .liquid-trigger:focus-visible{outline-offset:2px}
+  .liquid-trigger-icon{
+    position:absolute;left:0;top:0;
+    display:grid;place-items:center;
     width:var(--liquid-circle);height:var(--liquid-circle);
-    margin:0 auto;padding:0;border:none;cursor:pointer;
     border-radius:var(--radius-pill);
     background:var(--lime-grad);color:var(--lime-ink);
-    font:inherit;
-    transition:background var(--dur-fast) var(--ease),
-      color var(--dur-fast) var(--ease),
-      transform var(--dur-fast) var(--ease);
+    transition:left 480ms cubic-bezier(.3,1.25,.4,1),
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
   }
-  .liquid-trigger:hover{background:var(--ink);color:var(--bg)}
-  .liquid-trigger:active{transform:scale(.96)}
-  .liquid-trigger:focus-visible{outline-offset:2px}
-  .liquid-wrap.is-open .liquid-trigger{
+  .liquid-trigger:hover .liquid-trigger-icon{background:var(--ink);color:var(--bg)}
+  .liquid-wrap.is-open .liquid-trigger-icon{
+    left:calc(50% - var(--liquid-circle) / 2);
     background:rgb(255 255 255 / 0.1);color:var(--ink);
   }
-  .liquid-wrap.is-open .liquid-trigger:hover{
+  .liquid-wrap.is-open .liquid-trigger:hover .liquid-trigger-icon{
     background:rgb(198 242 33 / 0.16);color:var(--lime);
+  }
+  .liquid-trigger-label{
+    display:flex;align-items:center;height:100%;
+    padding-left:calc(var(--liquid-circle) + 12px);padding-right:16px;
+    white-space:nowrap;
+    transition:opacity 220ms var(--ease),filter 220ms var(--ease),
+      transform 320ms cubic-bezier(.3,1.25,.4,1);
+  }
+  .liquid-wrap.is-open .liquid-trigger-label{
+    opacity:0;filter:blur(4px);transform:translateY(8px);
+    pointer-events:none;
   }
   .liquid-trigger-icons{display:inline-grid;place-items:center}
   .liquid-trigger-icons svg{
@@ -744,10 +790,12 @@
     .liquid-wrap.is-visible{transition:opacity 160ms linear,visibility 0s}
     .liquid-panel,.liquid-items,.liquid-wrap.is-open .liquid-items,
     .liquid-item,.liquid-wrap.is-open .liquid-item,
-    .liquid-trigger,.liquid-trigger-icons svg,.liquid-item-arr{transition:none}
+    .liquid-trigger,.liquid-trigger-icon,.liquid-trigger-label,
+    .liquid-trigger-icons svg,.liquid-item-arr{transition:none}
     .liquid-item{transform:none;filter:none}
     .liquid-item:active,.liquid-trigger:active{transform:none}
     .liquid-trigger-icons svg{transform:none;filter:none}
+    .liquid-wrap.is-open .liquid-trigger-label{transform:none;filter:none}
   }
   @media print{.liquid-wrap{display:none}}
 
@@ -910,10 +958,8 @@
 
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .hero-marquee{-webkit-mask-image:none;mask-image:none;padding:0 22px}
-    .marquee-track{animation:none;width:auto;justify-content:center}
-    .marquee-group{flex-wrap:wrap;justify-content:center}
-    .marquee-group + .marquee-group{display:none}
+    .cascade-stage{display:none}
+    .cascade-static{display:block}
     .service,.service-cap,.s-arr,.work,.w-arr,.btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
     .copied{transform:none}
     .service:hover,.service:active,.work:hover,.work:active,.btn:active,.social-icon:hover,.social-icon:active{transform:none}
@@ -943,53 +989,19 @@
         <h1>Clique no <br class="br-mobile">serviço e <br class="br-desktop">peça <br class="br-mobile">seu <span class="hero-accent">orçamento</span>.</h1>
       </div>
     </div>
-    <div class="hero-marquee" role="img" aria-label="Serviços: Identidade visual, Social Media, Artes para redes sociais, Cardápio, Arte para telão, Cartão de visita, Wind banner, Arte para outdoor e Crachá">
-      <div class="marquee-track" aria-hidden="true">
-        <div class="marquee-group">
-          <span class="marquee-item">Identidade visual<span class="dot">•</span></span>
-          <span class="marquee-item">Social Media<span class="dot">•</span></span>
-          <span class="marquee-item">Artes para redes sociais<span class="dot">•</span></span>
-          <span class="marquee-item">Cardápio<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para telão<span class="dot">•</span></span>
-          <span class="marquee-item">Cartão de visita<span class="dot">•</span></span>
-          <span class="marquee-item">Wind banner<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para outdoor<span class="dot">•</span></span>
-          <span class="marquee-item">Crachá<span class="dot">•</span></span>
-        </div>
-        <div class="marquee-group">
-          <span class="marquee-item">Identidade visual<span class="dot">•</span></span>
-          <span class="marquee-item">Social Media<span class="dot">•</span></span>
-          <span class="marquee-item">Artes para redes sociais<span class="dot">•</span></span>
-          <span class="marquee-item">Cardápio<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para telão<span class="dot">•</span></span>
-          <span class="marquee-item">Cartão de visita<span class="dot">•</span></span>
-          <span class="marquee-item">Wind banner<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para outdoor<span class="dot">•</span></span>
-          <span class="marquee-item">Crachá<span class="dot">•</span></span>
-        </div>
-        <div class="marquee-group">
-          <span class="marquee-item">Identidade visual<span class="dot">•</span></span>
-          <span class="marquee-item">Social Media<span class="dot">•</span></span>
-          <span class="marquee-item">Artes para redes sociais<span class="dot">•</span></span>
-          <span class="marquee-item">Cardápio<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para telão<span class="dot">•</span></span>
-          <span class="marquee-item">Cartão de visita<span class="dot">•</span></span>
-          <span class="marquee-item">Wind banner<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para outdoor<span class="dot">•</span></span>
-          <span class="marquee-item">Crachá<span class="dot">•</span></span>
-        </div>
-        <div class="marquee-group">
-          <span class="marquee-item">Identidade visual<span class="dot">•</span></span>
-          <span class="marquee-item">Social Media<span class="dot">•</span></span>
-          <span class="marquee-item">Artes para redes sociais<span class="dot">•</span></span>
-          <span class="marquee-item">Cardápio<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para telão<span class="dot">•</span></span>
-          <span class="marquee-item">Cartão de visita<span class="dot">•</span></span>
-          <span class="marquee-item">Wind banner<span class="dot">•</span></span>
-          <span class="marquee-item">Arte para outdoor<span class="dot">•</span></span>
-          <span class="marquee-item">Crachá<span class="dot">•</span></span>
-        </div>
+    <div class="hero-cascade" role="img" aria-label="Serviços: Identidade visual, Social Media, Artes para redes sociais, Cardápio, Arte para telão, Cartão de visita, Wind banner, Arte para outdoor e Crachá">
+      <div class="cascade-stage" id="cascadeStage" aria-hidden="true">
+        <span class="cascade-item is-on"><span class="dot">•</span><span class="cascade-text">Identidade visual</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Social Media</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Artes para redes sociais</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Cardápio</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Arte para telão</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Cartão de visita</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Wind banner</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Arte para outdoor</span></span>
+        <span class="cascade-item"><span class="dot">•</span><span class="cascade-text">Crachá</span></span>
       </div>
+      <p class="cascade-static" aria-hidden="true">Identidade visual <span class="dot">•</span> Social Media <span class="dot">•</span> Artes para redes sociais <span class="dot">•</span> Cardápio <span class="dot">•</span> Arte para telão <span class="dot">•</span> Cartão de visita <span class="dot">•</span> Wind banner <span class="dot">•</span> Arte para outdoor <span class="dot">•</span> Crachá</p>
     </div>
   </div>
 
@@ -1311,10 +1323,13 @@
       </div>
     </div>
     <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram">
-      <span class="liquid-trigger-icons" aria-hidden="true">
-        <svg class="icon-open" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-        <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <span class="liquid-trigger-icon" aria-hidden="true">
+        <span class="liquid-trigger-icons">
+          <svg class="icon-open" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </span>
       </span>
+      <span class="liquid-trigger-label" aria-hidden="true">Pedir orçamento no WhatsApp</span>
     </button>
   </div>
 </nav>
@@ -1324,6 +1339,52 @@
     // Webview do iOS so mostra o estado :active (verde ao tocar) com touchstart registrado.
     // Listener passivo e vazio: nao intercepta nem cancela o clique dos links.
     document.addEventListener("touchstart", function(){}, {passive:true});
+
+    // Servicos em cascata de texto abaixo da frase de abertura: um
+    // por vez, na ordem da lista, trocando a cada cerca de 2,4
+    // segundos. As letras de cada servico entram em sequencia pelo
+    // atraso de cada uma no CSS e saem na ordem contraria. Pausa
+    // com o mouse em cima e com a aba escondida, para nao trocar
+    // no meio da leitura. Sem movimento, nada roda e a lista
+    // parada do HTML e quem aparece, pelo CSS.
+    (function(){
+      var stage = document.getElementById("cascadeStage");
+      if(!stage){ return; }
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ return; }
+      var items = Array.prototype.slice.call(stage.querySelectorAll(".cascade-item"));
+      if(items.length < 2){ return; }
+      items.forEach(function(item){
+        var text = item.querySelector(".cascade-text");
+        var word = text.textContent;
+        text.textContent = "";
+        Array.prototype.forEach.call(word, function(letter, i){
+          var span = document.createElement("span");
+          span.className = "cascade-letter";
+          span.style.setProperty("--n", i);
+          span.style.setProperty("--r", word.length - 1 - i);
+          span.textContent = letter;
+          text.appendChild(span);
+        });
+      });
+      var current = 0;
+      var paused = false;
+      items[0].classList.remove("is-on");
+      stage.classList.add("cascade-ready");
+      // primeiro servico entra em cascata junto com a abertura
+      window.requestAnimationFrame(function(){
+        window.requestAnimationFrame(function(){
+          items[0].classList.add("is-on");
+        });
+      });
+      stage.addEventListener("mouseenter", function(){ paused = true; });
+      stage.addEventListener("mouseleave", function(){ paused = false; });
+      window.setInterval(function(){
+        if(paused || document.hidden){ return; }
+        items[current].classList.remove("is-on");
+        current = (current + 1) % items.length;
+        items[current].classList.add("is-on");
+      }, 2400);
+    })();
 
     // Carrosseis de servicos e trabalhos: rolagem nativa com encaixe,
     // pontinhos, setas no computador e arrastar com o mouse sem disparar

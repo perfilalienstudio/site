@@ -607,17 +607,17 @@
   .copy-btn.is-copied .icon-copy{opacity:0;filter:blur(4px)}
   .copy-btn.is-copied .icon-check{opacity:1;filter:none}
   /* menu de acao liquida, no lugar do botao fixo antigo: fechado, e
-     uma pilula de vidro escuro centralizada no finalzinho da tela,
-     no mesmo formato circular e tamanho dos itens, com o circulo
-     verde do WhatsApp e a palavra Pedir orcamento no WhatsApp ao
-     lado, igual ao item de orcamento de dentro do menu.
+     so um maisinho, um circulo verde com o simbolo de mais bem no
+     centro, no mesmo tamanho dos circulozinhos dos itens, dentro
+     do vidro escuro centralizado no finalzinho da tela.
      So aparece ao rolar e passar do botao de orcamento abaixo de
      Servicos, descolando de baixo parecido com o botao fixo antigo,
-     e some ao subir de novo. Ao tocar, o circulo cresce para cima
-     como um bloco so de vidro, sem barrinha separando os itens, com
-     os itens saindo de perto do botao. Vidro escuro translucido com
-     desfoque atras, brilho fino na borda de cima e texto claro
-     legivel sobre qualquer card */
+     e some ao subir de novo. Ao tocar no maisinho, ele cresce para
+     cima como um bloco so de vidro, sem barrinha separando os
+     itens, e abrem Pedir orcamento no WhatsApp, Portfolio e
+     Instagram, todos no mesmo padrao circular alinhado. Vidro
+     escuro translucido com desfoque atras, brilho fino na borda
+     de cima e texto claro legivel sobre qualquer card */
   .liquid-wrap{
     --liquid-circle:48px;
     position:fixed;left:50%;z-index:70;
@@ -639,7 +639,10 @@
   }
   .liquid-panel{
     position:relative;isolation:isolate;overflow:hidden;
-    width:min(340px,calc(100vw - 16px));
+    /* fechado, o vidro abraca so o circulo do maisinho, com o
+       mesmo respiro de 6px em volta que os itens tem ao abrir,
+       mais 1px de borda de cada lado para o circulo nao cortar */
+    width:calc(var(--liquid-circle) + 14px);
     padding:6px;border-radius:var(--radius-pill);
     background:rgb(28 30 27 / 0.58);
     -webkit-backdrop-filter:blur(20px) saturate(170%);
@@ -667,6 +670,10 @@
   /* itens recolhidos dentro da pilula, a altura abre junto com ela */
   .liquid-items{
     position:relative;z-index:1;display:grid;grid-template-rows:0fr;
+    /* largura final dos itens desde fechado, para o texto nao
+       quebrar nem empurrar a altura enquanto o vidro ainda esta
+       no tamanho do maisinho, o excedente fica cortado pelo painel */
+    width:calc(min(362px,calc(100vw - 24px)) - 14px);
     opacity:0;visibility:hidden;
     transition:grid-template-rows 480ms cubic-bezier(.3,1.25,.4,1),
       opacity 260ms var(--ease),visibility 0s linear 480ms;
@@ -686,10 +693,10 @@
     transition:padding-bottom 480ms cubic-bezier(.3,1.25,.4,1);
   }
   .liquid-wrap.is-open .liquid-items-inner{padding-bottom:6px}
-  /* cada item aberto segue o mesmo padrao da pilula fechada:
-     mesma altura do circulo, circulo encostado na esquerda com
-     o respiro do painel igual em cima e embaixo, texto comecando
-     no mesmo lugar e centralizado na vertical com o circulo */
+  /* cada item aberto segue o mesmo padrao do maisinho fechado:
+     circulo do mesmo tamanho, encostado na esquerda com o respiro
+     do painel igual em cima, embaixo e na esquerda, texto
+     comecando no mesmo lugar e centralizado na vertical com ele */
   .liquid-item{
     display:flex;align-items:center;gap:12px;
     min-height:var(--liquid-circle);
@@ -722,7 +729,7 @@
   .liquid-item-main .liquid-item-icon{background:var(--lime-grad);color:var(--lime-ink)}
   /* 1px para cima compensa o desenho da letra, que pousa um
      pouquinho abaixo do centro do circulo */
-  .liquid-item-label{flex:1 1 auto;min-width:0;transform:translateY(-1px)}
+  .liquid-item-label{flex:1 1 auto;min-width:0;white-space:nowrap;transform:translateY(-1px)}
   .liquid-item-arr{
     flex:0 0 auto;color:var(--muted);font-weight:600;
     transition:color var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease);
@@ -730,12 +737,11 @@
   .liquid-item:hover .liquid-item-arr,.liquid-item:focus-visible .liquid-item-arr{
     color:var(--lime);transform:translate(1px,-1px);
   }
-  /* botao que abre e fecha, na base do bloco: fechado, e a pilula
-     inteira, com o circulo verde do mesmo tamanho dos quadradinhos
-     dos itens e a palavra Pedir orcamento no WhatsApp ao lado, bem
-     parecido com o item de orcamento. Ao abrir, a palavra some com
-     desfoque, o circulo desliza para o centro, volta para o vidro
-     e o simbolo troca pelo x de fechar, para nao repetir o item */
+  /* botao que abre e fecha, na base do bloco: fechado, e so o
+     maisinho, circulo verde do mesmo tamanho dos circulozinhos
+     dos itens, com o mais bem no centro dele. Ao abrir, o circulo
+     desliza para o centro, volta para o vidro e o mais gira e
+     vira o x de fechar, no mesmo circulo e no mesmo tamanho */
   .liquid-trigger{
     position:relative;z-index:1;display:block;
     width:100%;height:var(--liquid-circle);
@@ -748,6 +754,11 @@
   }
   .liquid-trigger:active{transform:scale(.98)}
   .liquid-trigger:focus-visible{outline-offset:2px}
+  /* fechado, o toque vale no vidro inteiro em volta do maisinho,
+     nao so no circulo verde */
+  .liquid-wrap:not(.is-open) .liquid-trigger::after{
+    content:"";position:absolute;inset:-6px;border-radius:var(--radius-pill);
+  }
   .liquid-trigger-icon{
     position:absolute;left:0;top:0;
     display:grid;place-items:center;
@@ -766,34 +777,15 @@
   .liquid-wrap.is-open .liquid-trigger:hover .liquid-trigger-icon{
     background:rgb(198 242 33 / 0.16);color:var(--lime);
   }
-  .liquid-trigger-label{
-    display:flex;align-items:center;height:100%;
-    padding-left:calc(var(--liquid-circle) + 12px);padding-right:16px;
-    white-space:nowrap;transform:translateY(-1px);
-    transition:opacity 220ms var(--ease),filter 220ms var(--ease),
-      transform 320ms cubic-bezier(.3,1.25,.4,1);
-  }
-  .liquid-wrap.is-open .liquid-trigger-label{
-    opacity:0;filter:blur(4px);transform:translateY(8px);
-    pointer-events:none;
-  }
-  .liquid-trigger-icons{display:inline-grid;place-items:center}
-  .liquid-trigger-icons svg{
-    grid-area:1 / 1;width:22px;height:22px;display:block;
+  /* o mais fica bem no centro do circulo e gira 45 graus ao
+     abrir, virando o x de fechar sem trocar de simbolo */
+  .liquid-trigger-icon svg{
+    width:22px;height:22px;display:block;
     fill:none;stroke:currentColor;stroke-width:2.4;
     stroke-linecap:round;stroke-linejoin:round;
-    transition:opacity var(--dur) var(--ease),filter var(--dur) var(--ease),
-      transform 420ms cubic-bezier(.3,1.4,.4,1);
+    transition:transform 420ms cubic-bezier(.3,1.4,.4,1);
   }
-  .liquid-trigger-icons .icon-close{
-    opacity:0;filter:blur(4px);transform:rotate(-45deg) scale(.8);
-  }
-  .liquid-wrap.is-open .liquid-trigger-icons .icon-open{
-    opacity:0;filter:blur(4px);transform:rotate(45deg) scale(.8);
-  }
-  .liquid-wrap.is-open .liquid-trigger-icons .icon-close{
-    opacity:1;filter:none;transform:none;
-  }
+  .liquid-wrap.is-open .liquid-trigger-icon svg{transform:rotate(45deg)}
   @media(prefers-reduced-motion:reduce){
     .liquid-wrap,.liquid-wrap.is-visible{
       transform:translate(-50%,0);filter:none;
@@ -803,12 +795,10 @@
     .liquid-panel,.liquid-items,.liquid-wrap.is-open .liquid-items,
     .liquid-items-inner,
     .liquid-item,.liquid-wrap.is-open .liquid-item,
-    .liquid-trigger,.liquid-trigger-icon,.liquid-trigger-label,
-    .liquid-trigger-icons svg,.liquid-item-arr{transition:none}
+    .liquid-trigger,.liquid-trigger-icon,
+    .liquid-trigger-icon svg,.liquid-item-arr{transition:none}
     .liquid-item{transform:none;filter:none}
     .liquid-item:active,.liquid-trigger:active{transform:none}
-    .liquid-trigger-icons svg{transform:none;filter:none}
-    .liquid-wrap.is-open .liquid-trigger-label{transform:none;filter:none}
   }
   @media print{.liquid-wrap{display:none}}
 
@@ -950,27 +940,54 @@
     .legal-body{padding-left:22px;padding-right:22px}
   }
 
-  /* entrada leve ao rolar: a secao aparece subindo poucos pixels, uma vez so,
-     e os cards entram em sequencia curta pelo atraso de cada um.
-     Nada fica escondido antes da hora, a animacao comeca um pouco antes
-     de a secao entrar na tela. Sem movimento reduzido apenas */
+  /* revelacao ao rolar, no espirito do ScrollReveal: blocos, cards
+     e icones so aparecem conforme a pessoa sobe a tela no celular
+     ou usa o scroll do mouse, subindo poucos pixels com desfoque
+     leve que limpa no caminho, um atras do outro com cerca de
+     0,05 segundo entre itens, uma vez so e sem travar a leitura.
+     Quem marca os itens e o script, entao sem script nada fica
+     escondido, e com movimento reduzido tudo aparece parado */
   @media(prefers-reduced-motion:no-preference){
+    .reveal-on [data-reveal]:not(.in){
+      opacity:0;pointer-events:none;
+      transform:translateY(var(--reveal-y,18px)) scale(var(--reveal-scale,1));
+      filter:blur(var(--reveal-blur,6px));
+    }
     .reveal-on [data-reveal].in{
-      animation:reveal-rise 550ms cubic-bezier(.22,.61,.36,1) backwards;
+      animation:reveal-rise 650ms cubic-bezier(.22,.61,.36,1) backwards;
       animation-delay:var(--d,0ms);
     }
+    /* caixas grandes sobem menos e com menos desfoque, para o
+       conteudo de dentro cascatar sem ficar pesado */
+    .reveal-on .closing-box[data-reveal],
+    .reveal-on .social-end[data-reveal],
+    .reveal-on .foot[data-reveal]{--reveal-y:12px;--reveal-blur:3px}
+    /* cards de trabalho sobem um pouquinho mais, icones sociais
+       entram crescendo de leve ate o tamanho deles */
+    .reveal-on .work[data-reveal]{--reveal-y:22px;--reveal-blur:7px}
+    .reveal-on .social-icon[data-reveal]{--reveal-y:10px;--reveal-scale:.92;--reveal-blur:4px}
     @keyframes reveal-rise{
-      from{opacity:0;transform:translateY(14px)}
-      to{opacity:1;transform:none}
+      from{
+        opacity:0;
+        transform:translateY(var(--reveal-y,18px)) scale(var(--reveal-scale,1));
+        filter:blur(var(--reveal-blur,6px));
+      }
+      to{opacity:1;transform:none;filter:none}
     }
   }
   @media print{
-    .reveal-on [data-reveal]{opacity:1;animation:none}
+    .reveal-on [data-reveal]{
+      opacity:1;transform:none;filter:none;animation:none;pointer-events:auto;
+    }
     .copied{display:none}
   }
 
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
+    /* tudo parado e visivel, mesmo se a preferencia mudar com a pagina aberta */
+    .reveal-on [data-reveal]{
+      opacity:1;transform:none;filter:none;animation:none;pointer-events:auto;
+    }
     .cascade-stage{display:none}
     .cascade-static{display:block}
     .service,.service-cap,.s-arr,.work,.w-arr,.btn,.follow-link,.social-icon,footer a,.f-mail,.f-legal button,.legal-close,.work-dot::before,.work-arrow,.copy-icons svg,.copied{transition:none}
@@ -1337,12 +1354,8 @@
     </div>
     <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram">
       <span class="liquid-trigger-icon" aria-hidden="true">
-        <span class="liquid-trigger-icons">
-          <svg class="icon-open" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-          <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </span>
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </span>
-      <span class="liquid-trigger-label" aria-hidden="true">Pedir orçamento no WhatsApp</span>
     </button>
   </div>
 </nav>
@@ -1545,17 +1558,22 @@
     setupCarousel("serviceTrack", ".service", "serviceDots", "servicePrev", "serviceNext", "serviço", true);
     setupCarousel("workTrack", ".work", "workDots", "workPrev", "workNext", "trabalho");
 
-    // Entrada leve ao rolar: quando a secao chega na tela, os itens dela
-    // aparecem em sequencia curta, uma vez so. A abertura e os servicos
-    // ja entram na sequencia da logo, entao ficam fora daqui.
-    // Com movimento reduzido ou sem IntersectionObserver, nada e escondido.
+    // Revelacao ao rolar, no espirito do ScrollReveal: blocos, cards
+    // e icones so aparecem conforme a pessoa sobe a tela no celular
+    // ou usa o scroll do mouse, em sequencia com cerca de 0,05
+    // segundo entre itens, uma vez so. A abertura e os servicos ja
+    // entram na sequencia da logo, entao ficam fora daqui.
+    // Com movimento reduzido ou sem IntersectionObserver, nada e
+    // escondido e tudo aparece parado.
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reduceMotion && "IntersectionObserver" in window){
       var revealGroups = [
-        {trigger: "#trabalhos", items: ".works .sec-head, .works .work, .works .work-controls, .works .btn"},
-        {trigger: ".closing-box", items: ".closing-box"},
-        {trigger: ".social-end", items: ".social-end"},
-        {trigger: "footer", items: ".foot"}
+        {trigger: "#trabalhos", items: ".works .sec-head"},
+        {trigger: ".works .work-grid", items: ".works .work, .works .work-controls, .works .btn"},
+        {trigger: ".closing-box", items: ".closing-box, .closing-box h2, .closing-box p, .closing-actions .btn"},
+        {trigger: ".social-end", items: ".social-end, .social-end h3, .social-icon"},
+        {trigger: "footer", items: ".foot, .f-brand, .f-links a, .f-mail"},
+        {trigger: ".legal-bar", items: ".f-legal, .f-copy"}
       ];
       document.documentElement.classList.add("reveal-on");
       var revealIo = new IntersectionObserver(function(entries){
@@ -1566,14 +1584,14 @@
             item.classList.add("in");
           });
         });
-      }, {threshold: 0.08, rootMargin: "0px 0px 18% 0px"});
+      }, {threshold: 0.08, rootMargin: "0px 0px -8% 0px"});
       revealGroups.forEach(function(group){
         var trigger = document.querySelector(group.trigger);
         if(!trigger){ return; }
         var items = document.querySelectorAll(group.items);
         Array.prototype.forEach.call(items, function(item, i){
           item.setAttribute("data-reveal", "");
-          item.style.setProperty("--d", (Math.min(i, 7) * 55) + "ms");
+          item.style.setProperty("--d", (i * 50) + "ms");
         });
         trigger.__revealItems = items;
         revealIo.observe(trigger);

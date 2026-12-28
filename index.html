@@ -614,8 +614,8 @@
      Servicos, descolando de baixo parecido com o botao fixo antigo,
      e some ao subir de novo. Ao tocar no maisinho, ele cresce para
      cima como um bloco so de vidro, sem barrinha separando os
-     itens, e abrem Pedir orcamento no WhatsApp, Portfolio e
-     Instagram, todos no mesmo padrao circular alinhado. Vidro
+     itens, e abrem Orcamento no WhatsApp e Meu portfolio, os
+     dois no mesmo padrao circular alinhado. Vidro
      escuro translucido com desfoque atras, brilho fino na borda
      de cima e texto claro legivel sobre qualquer card */
   .liquid-wrap{
@@ -1335,24 +1335,19 @@
   <div class="liquid-panel">
     <div class="liquid-items" id="liquidItems">
       <div class="liquid-items-inner">
-        <a class="liquid-item liquid-item-main" style="--d:110ms" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">
+        <a class="liquid-item liquid-item-main" style="--d:55ms" href="https://api.whatsapp.com/send?phone=5521973720492&amp;text=Oi%2C%20vim%20pelo%20site%20do%20%40perfilalienstudio%20e%20quero%20pedir%20um%20or%C3%A7amento">
           <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
-          <span class="liquid-item-label">Pedir orçamento no WhatsApp</span>
+          <span class="liquid-item-label">Orçamento no WhatsApp</span>
           <span class="liquid-item-arr" aria-hidden="true">↗</span>
         </a>
-        <a class="liquid-item" style="--d:55ms" href="https://www.behance.net/perfilalienstudio" aria-label="Portfólio no Behance">
+        <a class="liquid-item" style="--d:0ms" href="https://www.behance.net/perfilalienstudio" aria-label="Meu portfólio no Behance">
           <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
-          <span class="liquid-item-label">Portfólio</span>
-          <span class="liquid-item-arr" aria-hidden="true">↗</span>
-        </a>
-        <a class="liquid-item" style="--d:0ms" href="https://www.instagram.com/perfilalienstudio/">
-          <span class="liquid-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
-          <span class="liquid-item-label">Instagram</span>
+          <span class="liquid-item-label">Meu portfólio</span>
           <span class="liquid-item-arr" aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
-    <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram">
+    <button type="button" class="liquid-trigger" id="liquidTrigger" aria-expanded="false" aria-controls="liquidItems" aria-label="Abrir menu, Orçamento no WhatsApp e Meu portfólio">
       <span class="liquid-trigger-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </span>
@@ -1684,7 +1679,7 @@
         liquidOpen = open;
         liquidMenu.classList.toggle("is-open", open);
         liquidTrigger.setAttribute("aria-expanded", open ? "true" : "false");
-        liquidTrigger.setAttribute("aria-label", open ? "Fechar menu de ações rápidas" : "Abrir menu, pedir orçamento no WhatsApp, Portfólio e Instagram");
+        liquidTrigger.setAttribute("aria-label", open ? "Fechar menu de ações rápidas" : "Abrir menu, Orçamento no WhatsApp e Meu portfólio");
       }
       liquidTrigger.addEventListener("click", function(){
         setLiquidOpen(!liquidOpen);
